@@ -13,4 +13,5 @@
 
 pub mod compose;
 pub mod description;
+pub mod layout;
 pub mod windows;
