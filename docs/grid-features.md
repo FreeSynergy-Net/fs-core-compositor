@@ -15,7 +15,7 @@ How to read it. **Status** says what exists in the code today: *built* (value or
 | 5 | Column width by dragging the border between two heads | values built (`ColumnWidth::Fixed`, `fixed_clamped`); drag local at the compositor | local | planned | planned | cell steps: `+` / `-` on the focused head, 1 cell per press |
 | 6 | Best fit: a double press on the border sizes the column to its widest cell | values local (`GridColumn::best_fit`) | planned | planned | planned | one key `=` on the focused head |
 | 7 | Minimum and maximum width of a column (default 40 px to 2000 px; per column optional) | local (`min_width`, `max_width`, contract `min-width`, `max-width`; `ColumnWidth::fixed_clamped`) | planned | planned | planned | in cells (1 to the screen width) |
-| 8 | Reorder columns by dragging a head | values built (`GridLayout::move_to`); drag local at the compositor | local | planned | planned | `Alt+Left` / `Alt+Right` moves the focused head |
+| 8 | Reorder columns by dragging a head | values built (`grid_layout::move_to`); drag local at the compositor | local | planned | planned | `Alt+Left` / `Alt+Right` moves the focused head |
 | 9 | Cell padding (8 px each side, so neighbouring texts never touch) | built (contract `cell-padding`, default 8px) | per the blinc engine owner | planned | planned | 1 space each side |
 | 10 | Text cut with an ellipsis at the cell border, by measured width | planned (a drawing matter) | planned | planned | planned | cut by cell count with `…` |
 | 11 | One clip rectangle for text, background and selection of a cell | planned (drawing) | planned | planned | planned | not needed (cells are the clip) |
@@ -81,7 +81,7 @@ Rule (wording proposed in review, amended by the user): a released block contrac
 
 1. DONE: the slot `head-menu` (command, repeat 8, optional) for the menu of a HEAD; `menu` stays the menu of a row.
 1a. DONE (user wish 30.12.): the head menu shows the field names as check entries, a divider, then the sort directions: the slot `head-menu-entries` and `grid_head_menu::head_menu`; the words come from text objects the caller resolves. The drag values `drag-column`, `drag-x`, `drop-index` are optional slots (absent = no drag).
-2. DONE: the outcomes of reorder and best fit: `GridLayout::move_by` (steps, for keys and a drop), `GridLayout::best_fit` (the drawer's measured width, kept inside the column bounds); the state `reordering` marks the head being moved. Both leave through the existing `GridLayoutChanged`.
+2. DONE: the outcomes of reorder and best fit: `grid_layout::move_by` (steps, for keys and a drop), `grid_layout::best_fit` (the drawer's measured width, kept inside the column bounds); the state `reordering` marks the head being moved. Both leave through the existing `GridLayoutChanged`.
 3. DONE: columns chosen from the object's fields (feature 2): the optional slot `fields` (grouping) and `GridField::columns_for` (any kind of table); the slot lists the kind's field names a person may add. DONE here: the values and the slot. The compositor step (reading the slot and offering the fields in the head menu) is a card of the compositor owner.
 4. DONE: the ellipsis and the one clip rectangle (features 10, 11): the state `clipped` (off by default) on the part `cell`; no new part (the parts `clip` and `cell-text` are not needed). The engines draw it (their owners).
 5. Scroll bars (feature 12): the offsets exist as values; the parts `scroll-x` and `scroll-y` only with the written reason of rule 1 (a part is very rare); their states are off by default.
