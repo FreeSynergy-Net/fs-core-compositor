@@ -16,7 +16,7 @@ use super::action::ActionSink;
 use super::action::{ActionAnswer, CompositorEvent, InputOutcome};
 use super::actor::{Actor, ActorKind};
 use super::compositor::{Ports, StampedView};
-use super::decide::{Local, Next, block_of, key_next, pointer_next, press_next};
+use super::decide::{Edit, Local, Next, block_of, key_next, pointer_next, press_next, type_next};
 use super::ports::Clock;
 use super::present::Commit;
 use super::scroll::scroll_next;
@@ -73,6 +73,7 @@ impl<P: Ports> StampedView<P> {
             let open_now = owned.menu.open.clone();
             let focus_now = owned.menu.focus.clone();
             let selection_now = owned.menu.selection.clone();
+            let typed_now = owned.menu.typed.clone();
             let scroll_now = owned.menu.scroll.clone();
             let scroll_x_now = owned.menu.scroll_x.clone();
             let sort_now = owned.menu.sort.clone();
@@ -92,6 +93,7 @@ impl<P: Ports> StampedView<P> {
             let local = Local {
                 open: &open_now,
                 focus: focus_now.as_ref(),
+                typed: &typed_now,
                 selection: selection_now.as_ref(),
                 sort: &sort_now,
                 drag: drag_now,
@@ -130,7 +132,10 @@ impl<P: Ports> StampedView<P> {
                         let key = gesture_name(key.as_str()).unwrap_or_default();
                         let typing = block_of(drawn.composed.scene(), node)
                             .is_some_and(|block| shared.settings.typing_blocks.contains(&block));
-                        if (typing && typing_takes(&key, shared.settings.platform)) || repeat {
+                        if typing && key == "backspace" {
+                            type_next(&drawn.composed, node, Edit::Backspace)
+                        } else if (typing && typing_takes(&key, shared.settings.platform)) || repeat
+                        {
                             Next::Nothing
                         } else {
                             key_next(&drawn.composed, &key, &local)
@@ -151,6 +156,14 @@ impl<P: Ports> StampedView<P> {
                         (horizontal, vertical),
                         &scroll_now,
                         &scroll_x_now,
+                    ),
+                    Routed::Client(SceneEvent {
+                        node,
+                        gesture: Gesture::TextInput(typed),
+                    }) => type_next(
+                        &drawn.composed,
+                        node,
+                        Edit::Append(typed.as_str().to_owned()),
                     ),
                     Routed::Client(_) => Next::Nothing,
                 }
@@ -175,6 +188,10 @@ impl<P: Ports> StampedView<P> {
             Next::Nothing => Ok(InputOutcome::Ignored),
             Next::Open(open) => {
                 self.set_menu(subject, actor, window, open)?;
+                Ok(InputOutcome::Ignored)
+            }
+            Next::Type(place, edit) => {
+                self.set_typed(subject, actor, window, place, &edit)?;
                 Ok(InputOutcome::Ignored)
             }
             Next::Focus(place) => {

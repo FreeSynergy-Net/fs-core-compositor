@@ -32,6 +32,9 @@ pub struct MenuState {
     /// The place that has the keyboard focus (a place of a typing block), set by a press on it; the compositor owns the focus and the
     /// engine only draws the flag.
     pub focus: Option<ElementId>,
+    /// What the person typed into each typing place, by place (kept by the compositor, shown as the `value` of the node, handed to the sink as the
+    /// parameters of a button press). Window-local, never persisted.
+    pub typed: std::collections::BTreeMap<ElementId, String>,
     /// The record that is selected (a press on an item of a list selects it): its item carries the state `Selected`, and `selected` is true.
     pub selection: Option<fs_core_value::Reference>,
     /// The first item shown of each list that does not fit, by place (scrolled by the wheel).

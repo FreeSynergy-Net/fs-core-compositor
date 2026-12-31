@@ -48,6 +48,8 @@ pub(crate) struct Build<'a> {
     pub(crate) menu_nodes: HashSet<NodeId>,
     /// The nodes that take the focus on a press, with their place.
     pub(crate) focusables: HashMap<NodeId, crate::description::ElementId>,
+    /// The typing places that carry a field: the place, the field name and the value the record showed.
+    pub(crate) inputs: Vec<super::routes::InputField>,
     /// The places that take the focus, in the order of the description (the order of Tab).
     pub(crate) focus_order: Vec<crate::description::ElementId>,
     /// The record each item node shows.

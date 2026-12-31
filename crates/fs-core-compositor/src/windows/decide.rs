@@ -26,6 +26,8 @@ pub(super) enum Next {
     Deselect,
     /// A list scrolls: its place and the first item shown.
     Scroll(ElementId, usize),
+    /// The person typed into a typing place: its place and what changed.
+    Type(ElementId, Edit),
     /// The head menu opens (or closes: none); only the window state changes.
     HeadMenu(Option<crate::compose::HeadMenu>),
     /// A line of the head menu was pressed: what it made, and whether the menu stays open (a check line: several columns in one go).
@@ -48,10 +50,21 @@ pub(super) enum Next {
     Hand(Box<ActionRequest>, bool, Option<Reference>),
 }
 
+/// What typing did to the text of a place.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum Edit {
+    /// Text was typed at the end.
+    Append(String),
+    /// The last character was deleted.
+    Backspace,
+}
+
 /// The window-local facts an input is decided with.
 pub(super) struct Local<'a> {
     pub(super) open: &'a [ElementId],
     pub(super) focus: Option<&'a ElementId>,
+    /// What was typed, by place (handed over as the parameters of a press).
+    pub(super) typed: &'a std::collections::BTreeMap<ElementId, String>,
     pub(super) selection: Option<&'a Reference>,
     pub(super) sort: &'a std::collections::BTreeMap<ElementId, SortChoice>,
     pub(super) drag: Option<usize>,
@@ -61,6 +74,34 @@ pub(super) struct Local<'a> {
     /// The actor is a person's own starter, not an AI or a machine seat: only then a cell offers the copy.
     pub(super) person: bool,
     pub(super) window: WindowRef,
+}
+
+/// The parameters of a press: one text per typing place that carries a field, named like the field: what was typed, else what the record
+/// showed. A place with neither hands over nothing.
+fn params_of(composed: &Composed, local: &Local<'_>) -> Vec<super::action::ActionParam> {
+    composed
+        .inputs()
+        .iter()
+        .filter_map(|input| {
+            let value = local
+                .typed
+                .get(&input.place)
+                .or(input.shown.as_ref())?
+                .clone();
+            let name = crate::description::Name::parse(&input.field)?;
+            Some(super::action::ActionParam {
+                name,
+                value: super::action::ParamValue::Text(value),
+            })
+        })
+        .collect()
+}
+
+/// What typing in the node comes to: the text of its place changes (none when the node is no typing place).
+pub(super) fn type_next(composed: &Composed, node: NodeId, edit: Edit) -> Next {
+    composed
+        .focusable(node)
+        .map_or(Next::Nothing, |place| Next::Type(place.clone(), edit))
 }
 
 /// The hand-off of a route: its condition is checked again against the selection of the window (it may have gone since the draw), and a
@@ -98,7 +139,7 @@ fn hand(
                 },
             },
             record,
-            params: Vec::new(),
+            params: params_of(composed, local),
             confirm: route.confirm,
         }),
         !local.open.is_empty(),

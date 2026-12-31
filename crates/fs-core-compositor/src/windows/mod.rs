@@ -28,6 +28,7 @@ mod ring;
 mod scroll;
 mod state;
 mod table;
+mod typed;
 mod words;
 
 pub use action::{

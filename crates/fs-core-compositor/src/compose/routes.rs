@@ -38,6 +38,15 @@ pub(crate) struct Scroll {
     pub(crate) last_x: u32,
 }
 
+/// A typing place that carries a field of a record: what a press of a button hands to the sink as a parameter.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct InputField {
+    pub(crate) place: ElementId,
+    pub(crate) field: String,
+    /// The value the record showed before anything was typed.
+    pub(crate) shown: Option<String>,
+}
+
 /// What compose collects next to the scene, privately: the maps from an opaque node to what it stands for.
 #[derive(Debug, Default)]
 pub(crate) struct Indexes {
@@ -47,6 +56,7 @@ pub(crate) struct Indexes {
     pub(crate) shortcuts: HashMap<Shortcut, Route>,
     pub(crate) focusables: HashMap<NodeId, ElementId>,
     pub(crate) focus_order: Vec<ElementId>,
+    pub(crate) inputs: Vec<InputField>,
     pub(crate) items: HashMap<NodeId, Reference>,
     pub(crate) scrolls: HashMap<NodeId, Scroll>,
     pub(crate) heads: HashMap<NodeId, Head>,
@@ -66,6 +76,7 @@ pub struct Composed {
     shortcuts: HashMap<Shortcut, Route>,
     focusables: HashMap<NodeId, ElementId>,
     focus_order: Vec<ElementId>,
+    inputs: Vec<InputField>,
     items: HashMap<NodeId, Reference>,
     scrolls: HashMap<NodeId, Scroll>,
     pub(super) heads: HashMap<NodeId, Head>,
@@ -85,6 +96,7 @@ impl Composed {
             shortcuts: indexes.shortcuts,
             focusables: indexes.focusables,
             focus_order: indexes.focus_order,
+            inputs: indexes.inputs,
             items: indexes.items,
             scrolls: indexes.scrolls,
             heads: indexes.heads,
@@ -112,6 +124,11 @@ impl Composed {
     /// Whether the scene shows an item of this record: only a record that is drawn can be acted on by a line that needs a selection.
     pub(crate) fn draws(&self, record: &Reference) -> bool {
         self.items.values().any(|shown| shown == record)
+    }
+
+    /// The typing places that carry a field, with what the record showed in each.
+    pub(crate) fn inputs(&self) -> &[InputField] {
+        &self.inputs
     }
 
     /// The place a node stands for when a press on it gives it the focus (a node of a typing block), if it is one.

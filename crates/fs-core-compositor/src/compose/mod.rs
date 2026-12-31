@@ -46,6 +46,7 @@ mod sort_icons;
 pub use settings_caps::{
     CELLS_CODE_CEILING, FACTS_CODE_CEILING, FIELDS_CODE_CEILING, ITEMS_CODE_CEILING,
 };
+pub(crate) use typing::TYPED_MAX;
 mod shared_texts;
 mod shell_words;
 mod split_frame;
@@ -55,6 +56,7 @@ mod table_drag;
 mod table_grid;
 mod table_scroll;
 mod tile_grid;
+mod typing;
 
 pub use columns::{HeadHit, LayoutChange};
 pub use copy_cells::{CellHit, CopyScope};
