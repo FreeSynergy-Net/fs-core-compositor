@@ -1,11 +1,12 @@
-//! Graph row: the crate depends on `fs-core-code`, `fs-core-value`, the entry contract, the sources port, the ONE engine contract, the ONE key table of the door and the TOML
+//! Graph row: the crate depends on `fs-core-code`, `fs-core-value`, the entry contract, the sources port, the ONE list of characters (`fs-core-characters`), the ONE engine contract, the ONE key table of the door and the TOML
 //! parser only (no engine crate, no toolkit, only the engine-free component crate, no Blinc, no runtime, no rpc); its tests use the two kits and nothing else. Read from the manifest, so a new dependency line shows up at once.
 //!
 //! Pattern: Example-based manifest scan; mutant: add `fs-rpc` to `[dependencies]` -> red.
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-const ALLOWED: [&str; 10] = [
+const ALLOWED: [&str; 11] = [
+    "fs-core-characters",
     "fs-core-compositor-component",
     "fs-object-grid-layout",
     "fs-door-keys",
