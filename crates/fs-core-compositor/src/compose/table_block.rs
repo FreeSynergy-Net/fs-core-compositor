@@ -230,12 +230,7 @@ impl Build<'_> {
                 slot("label")?,
                 SlotValue::Text(text(&column.label, "label")?),
             );
-            if let Some(order) = column.order {
-                node = node.with_slot(
-                    slot("order")?,
-                    SlotValue::Text(text(order.word(), "order")?),
-                );
-            }
+            node = super::sort_icons::with_order(node, column, self.settings)?;
             if let (Some(place), Some(field)) = (&place, column.id.as_deref()) {
                 self.heads.insert(
                     node.id,

@@ -40,6 +40,7 @@ mod rows;
 mod run;
 mod settings;
 mod settings_caps;
+mod sort_icons;
 pub use settings_caps::{
     CELLS_CODE_CEILING, FACTS_CODE_CEILING, FIELDS_CODE_CEILING, ITEMS_CODE_CEILING,
 };

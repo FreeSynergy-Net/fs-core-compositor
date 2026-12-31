@@ -226,3 +226,45 @@ fn numbers_texts_and_empty_cells_have_one_total_order_and_a_sort_never_panics() 
         "the other way round; the empty cell stays last"
     );
 }
+
+/// The picture names the sorted head carries (the engine draws them from its icon set), one per head.
+fn order_icons(case: &Case) -> Vec<Option<String>> {
+    heads(case)
+        .iter()
+        .map(|head| match slot_of(head, "order-icon") {
+            Some(SlotValue::Picture(name)) => Some(name.as_str().to_owned()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_sorted_head_names_an_icon_for_its_direction_and_only_it_does() {
+    assert_eq!(
+        order_icons(&sorted_by("progress", false)),
+        [None, None, Some("sort-ascending".to_owned())]
+    );
+    assert_eq!(
+        order_icons(&sorted_by("progress", true)),
+        [None, None, Some("sort-descending".to_owned())]
+    );
+    assert_eq!(
+        order_icons(&case()),
+        [None, None, None],
+        "an unsorted table has no order mark"
+    );
+}
+
+#[test]
+fn the_icon_names_of_the_order_mark_are_a_setting() {
+    use fs_core_engine::PictureName;
+    let mut case = sorted_by("title", false);
+    case.settings = case.settings.with_sort_icons(
+        PictureName::parse("arrow-up").unwrap(),
+        PictureName::parse("arrow-down").unwrap(),
+    );
+    assert_eq!(
+        order_icons(&case),
+        [Some("arrow-up".to_owned()), None, None]
+    );
+}

@@ -61,7 +61,7 @@ defaults = { min-width = "12em", max-width = "40em" }
 variants = ["display"]
 
 [block.grid]
-# The list view. A column node carries its words `label`, the flag `sortable`, the text `order` (`ascending` or `descending`, only while the list is sorted by it), the
+# The list view. A column node carries its words `label`, the flag `sortable`, the text `order` (`ascending` or `descending`, only while the list is sorted by it), the picture `order-icon` (the NAME of an icon of the icon set, `sort-ascending` or `sort-descending` by default, a setting of the compositor: the engine draws the icon from its set, outside the code, so it can be replaced; an engine without the icon draws its own mark), the
 # number `rank` (its place among the sorted columns, shown only when more than one is sorted) and the number `width` (fixed logical pixels) or the number `share` (a weight of the room the fixed columns leave over; `width` wins), and the text `id` (the stable name of the column in a person's layout).
 # A row node carries `cells`, an optional `mark` (text), an optional `glyph` (a picture by name) and the flags `selected` and `current` (under the keyboard). The grid
 # node itself may carry the displayed numbers `count` (rows of the whole list) and `offset` (index of the first row given): then a position line such as `3-5/12` is
