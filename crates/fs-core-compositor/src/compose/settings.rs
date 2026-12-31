@@ -267,13 +267,6 @@ impl ComposeSettings {
         self
     }
 
-    /// The kinds of value the host knows (what a field of a kind checks, hints and links).
-    #[must_use]
-    pub fn with_field_kinds(mut self, kinds: super::field_kinds::FieldKinds) -> Self {
-        self.field_kinds = kinds;
-        self
-    }
-
     /// With the blocks that show ONE record (the first record of their source) instead of a list of items: the binds of a field set the
     /// slots of the block's own node, and the binds of the slot `fields` become one list slot of rows (`label`, `value`). Default:
     /// `detail-page`.

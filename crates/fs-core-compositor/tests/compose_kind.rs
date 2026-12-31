@@ -8,6 +8,8 @@
 
 mod compose_support;
 
+use std::fmt::Write;
+
 use compose_support::{BLOCKS, Case, TASKS};
 use fs_core_compositor::compose::{FieldKind, FieldKinds, compose};
 use fs_core_compositor::description::{ElementId, KnownBlocks, Name, ReadLimits, read_description};
@@ -22,7 +24,7 @@ fn check(text: &str) -> Result<String, String> {
 }
 
 fn link(text: &str) -> Option<String> {
-    Some(format!("mailto:{text}"))
+    text.contains('.').then(|| format!("mailto:{text}"))
 }
 
 fn kinds() -> FieldKinds {
@@ -43,7 +45,8 @@ fn case(kind: Option<&str>) -> Case {
     let b = text.find("[[message]]").unwrap();
     text.replace_range(a..b, "");
     let kind_line = kind.map_or(String::new(), |kind| format!("kind = \"{kind}\"\n"));
-    text.push_str(&format!(
+    write!(
+        text,
         r#"
 [[page.place]]
 elem = "block:main/field"
@@ -58,7 +61,8 @@ nth = 0
 field = "title"
 role = "input"
 {kind_line}"#
-    ));
+    )
+    .unwrap();
     let known = KnownBlocks::from_names(BLOCKS).unwrap();
     let mut case = Case::tasks();
     case.description = read_description(&text, &known, ReadLimits::default()).unwrap();

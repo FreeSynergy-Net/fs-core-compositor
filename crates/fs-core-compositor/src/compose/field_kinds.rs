@@ -8,6 +8,7 @@
 
 use std::collections::BTreeMap;
 
+use super::ComposeSettings;
 use crate::description::Name;
 
 /// What a kind makes of a typed text: the text to show, or the word of the problem.
@@ -61,5 +62,14 @@ impl FieldKinds {
     #[must_use]
     pub fn get(&self, name: &Name) -> Option<&FieldKind> {
         self.kinds.get(name)
+    }
+}
+
+impl ComposeSettings {
+    /// The kinds of value the host knows (what a field of a kind checks, hints and links).
+    #[must_use]
+    pub fn with_field_kinds(mut self, kinds: FieldKinds) -> Self {
+        self.field_kinds = kinds;
+        self
     }
 }
