@@ -19,6 +19,7 @@ mod fit_all;
 mod flow_frame;
 mod grid_layouts;
 mod head_menu;
+mod head_menu_nodes;
 mod head_press;
 mod head_words;
 mod keys;

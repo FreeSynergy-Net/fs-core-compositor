@@ -1,4 +1,4 @@
-//! The menu of a column head: the fields of the kind as check entries (shown or hidden), a divider, the sort direction, a divider, best fit and reset.
+//! The menu of a column head: the fields of the kind as check entries (shown or hidden), a divider, ONE sort item with the two directions in its submenu, a divider, best fit and reset.
 //!
 //! The order of one head menu, for every engine: the check entries, `More` when fields are cut, a divider, the sort entries (a choice: the one that is the order now is marked), a divider, best fit, reset the layout; when the slot `head-menu` also binds commands, one more divider and then those commands. The check entries keep the menu OPEN after a press ([`HeadMenuEntry::stays_open`]), so several columns are switched in one go; the last drawn column is `locked` (it cannot be unchecked). Nothing is dropped silently: fields past the bound of the checks are one `More` entry that says how many.
 //!
@@ -13,6 +13,8 @@ pub const MOST_HEAD_MENU: usize = 32;
 /// The words of the two sort entries. The caller resolves them from its text objects, so they are translatable; this crate holds no text.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HeadMenuWords {
+    /// The entry that opens the sort choice (one item; its submenu holds both directions).
+    pub sort: String,
     /// The entry that sorts ascending.
     pub ascending: String,
     /// The entry that sorts descending.
@@ -44,6 +46,14 @@ pub enum HeadMenuEntry {
     },
     /// A line between the fields and the sort entries.
     Divider,
+    /// One entry that opens a submenu of its own (the sort: one item, both directions below it). Pressing it opens or closes the submenu and the
+    /// menu stays open.
+    Submenu {
+        /// The words of the entry.
+        label: String,
+        /// The entries of the submenu, in order.
+        entries: Vec<HeadMenuEntry>,
+    },
     /// A sort direction; `selected` = the list is sorted so by this column now.
     Sort {
         /// The direction.
@@ -69,7 +79,7 @@ impl HeadMenuEntry {
     /// A press on this entry leaves the menu open (the check entries): the person switches several columns in one go. The menu closes on any other
     /// press, on Escape and when the focus is lost.
     pub fn stays_open(&self) -> bool {
-        matches!(self, Self::Check { .. })
+        matches!(self, Self::Check { .. } | Self::Submenu { .. })
     }
 }
 
@@ -108,16 +118,20 @@ pub fn head_menu(
     }
     if sortable {
         out.push(HeadMenuEntry::Divider);
-        for (order, label) in [
-            (SortOrder::Ascending, &words.ascending),
-            (SortOrder::Descending, &words.descending),
-        ] {
-            out.push(HeadMenuEntry::Sort {
+        out.push(HeadMenuEntry::Submenu {
+            label: words.sort.clone(),
+            entries: [
+                (SortOrder::Ascending, &words.ascending),
+                (SortOrder::Descending, &words.descending),
+            ]
+            .into_iter()
+            .map(|(order, label)| HeadMenuEntry::Sort {
                 order,
                 label: label.clone(),
                 selected: current == Some(order),
-            });
-        }
+            })
+            .collect(),
+        });
     }
     out.push(HeadMenuEntry::Divider);
     out.push(HeadMenuEntry::BestFit {

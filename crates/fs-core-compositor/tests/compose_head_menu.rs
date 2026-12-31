@@ -28,6 +28,7 @@ fn menu_at(x: i32, y: i32) -> HeadMenu {
         field: "title".to_owned(),
         at: Point { x, y },
         row: None,
+        sub_open: false,
     }
 }
 
@@ -62,13 +63,13 @@ fn the_lines_stay_inside_the_window_near_the_edges() {
 }
 
 #[test]
-fn the_menu_is_a_check_per_field_a_divider_and_the_sorts_and_the_last_column_stays() {
+fn the_menu_is_a_check_per_field_a_divider_one_sort_item_and_the_last_column_stays() {
     let mut case = menu_case();
     case.menu.head_menu = Some(menu_at(20, 60));
     let composed = compose(&case.input()).unwrap();
     let lines = entries(&composed);
-    // three fields, a divider, two sorts, a divider, best fit, reset
-    assert_eq!(lines.len(), 9, "{} lines", lines.len());
+    // three fields, a divider, ONE sort item, a divider, best fit, reset
+    assert_eq!(lines.len(), 8, "{} lines", lines.len());
     assert_eq!(
         label(lines[0]),
         "title",
@@ -165,5 +166,53 @@ fn the_copy_menu_of_a_cut_table_says_that_only_the_shown_lines_are_copied() {
         cut,
         ["Copy cell", "Copy row", "Copy column (shown lines only)"],
         "three records, two composed"
+    );
+}
+
+/// The labels and left edges of the lines of the open menu that have words.
+fn words_and_places(composed: &fs_core_compositor::compose::Composed) -> Vec<(String, i32)> {
+    entries(composed)
+        .into_iter()
+        .filter(|node| node.slots.iter().any(|slot| slot.name.as_str() == "label"))
+        .map(|node| (label(node), node.geometry.x()))
+        .collect()
+}
+
+#[test]
+fn the_sort_is_one_item_and_its_two_directions_stand_beside_it_only_while_it_is_open() {
+    let mut case = menu_case();
+    case.menu.head_menu = Some(menu_at(20, 60));
+    let closed = compose(&case.input()).unwrap();
+    let closed_words = words_and_places(&closed);
+    assert!(
+        closed_words.iter().any(|(word, _)| word == "Sort"),
+        "one item: {closed_words:?}"
+    );
+    assert!(
+        closed_words
+            .iter()
+            .all(|(word, _)| !word.contains("ascending")),
+        "the directions are not in the first panel"
+    );
+    let sort = entries(&closed)
+        .into_iter()
+        .find(|node| node.slots.iter().any(|s| s.name.as_str() == "submenu"))
+        .expect("the sort item is marked as a submenu");
+    assert!(!flagged(sort, "open"), "closed");
+    assert!(flagged(sort, "stays-open"), "pressing it keeps the menu");
+    let mut open = menu_at(20, 60);
+    open.sub_open = true;
+    case.menu.head_menu = Some(open);
+    let shown = compose(&case.input()).unwrap();
+    let words = words_and_places(&shown);
+    let panel_x = words[0].1;
+    let ascending = words
+        .iter()
+        .find(|(word, _)| word == "Sort ascending")
+        .expect("ascending is shown");
+    assert!(words.iter().any(|(word, _)| word == "Sort descending"));
+    assert!(
+        ascending.1 != panel_x,
+        "the directions stand in a column of their own: {words:?}"
     );
 }

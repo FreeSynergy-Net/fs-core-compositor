@@ -25,6 +25,7 @@ pub(super) fn context_next(composed: &Composed, point: Point, person: bool) -> N
                 field: hit.field,
                 at: point,
                 row: None,
+                sub_open: false,
             }))
         } else {
             Next::Nothing
@@ -37,6 +38,7 @@ pub(super) fn context_next(composed: &Composed, point: Point, person: bool) -> N
             field: cell.field,
             at: point,
             row: Some(cell.row),
+            sub_open: false,
         })),
         _ => Next::Nothing,
     }
@@ -65,6 +67,7 @@ pub(super) fn press_next(composed: &Composed, point: Point) -> Next {
         }
         HeadAction::Sort(place, choice) => step.sort = Some((place, choice)),
         HeadAction::Locked => return Next::Nothing,
+        HeadAction::Submenu(menu) => return Next::HeadMenu(Some(menu)),
         HeadAction::Copy(place, row, field, scope) => {
             return Next::Copy(place, row, field, scope);
         }

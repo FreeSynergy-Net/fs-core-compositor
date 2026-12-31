@@ -46,6 +46,7 @@ impl Build<'_> {
             on: false,
             divider: false,
             stays_open: false,
+            children: Vec::new(),
         })
         .collect()
     }
@@ -66,6 +67,7 @@ impl Build<'_> {
 /// The English words of the head menu when no shared text gives them (a key without a word is its own text, never blank).
 pub(super) fn default_word(key: &str) -> &str {
     match key {
+        "head-menu-sort" => "Sort",
         "head-menu-sort-ascending" => "Sort ascending",
         "head-menu-sort-descending" => "Sort descending",
         "head-menu-best-fit" => "Best fit",

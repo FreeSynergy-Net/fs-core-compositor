@@ -185,3 +185,38 @@ fn reset_tells_the_host_the_empty_layout_and_closes_the_menu() {
     assert!(lines(&fake).is_empty(), "the menu closed");
     assert_eq!(drawn(&fake).0.len(), heads.len(), "every column is back");
 }
+
+#[test]
+fn the_sort_item_opens_its_two_directions_and_a_direction_sorts_and_closes_the_menu() {
+    let fake = setup();
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    let window = view.open(request(&anna)).unwrap();
+    let (heads, rows_before) = drawn(&fake);
+    let on_head = point(heads[0].1 + 10, &fake);
+    view.input(window, raw(Gesture::ContextRequest(on_head), on_head))
+        .unwrap();
+    let words: Vec<String> = lines(&fake).into_iter().map(|(text, _)| text).collect();
+    assert!(words.contains(&"Sort".to_owned()), "one item: {words:?}");
+    assert!(
+        !words.contains(&"Sort descending".to_owned()),
+        "the directions are not shown yet"
+    );
+    let at = line_at(&fake, "Sort");
+    let outcome = view.input(window, raw(Gesture::Press(at), at)).unwrap();
+    assert_eq!(outcome, InputOutcome::Ignored, "no layout, no sort yet");
+    let words: Vec<String> = lines(&fake).into_iter().map(|(text, _)| text).collect();
+    assert!(
+        words.contains(&"Sort descending".to_owned()),
+        "the menu stays open and shows the directions: {words:?}"
+    );
+    let at = line_at(&fake, "Sort descending");
+    view.input(window, raw(Gesture::Press(at), at)).unwrap();
+    assert!(lines(&fake).is_empty(), "a direction closes the menu");
+    let (_, rows_after) = drawn(&fake);
+    assert_eq!(rows_after.len(), rows_before.len());
+    assert_ne!(
+        rows_after, rows_before,
+        "the table is sorted the other way round"
+    );
+}
