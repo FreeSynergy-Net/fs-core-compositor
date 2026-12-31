@@ -16,8 +16,8 @@ use super::action::ActionSink;
 use super::action::{ActionAnswer, CompositorEvent, InputOutcome};
 use super::actor::{Actor, ActorKind};
 use super::compositor::{Ports, StampedView};
-use super::decide::{Edit, Local, Next, key_next, pointer_next, press_next, type_next};
-use super::key_event::client_key_next;
+use super::decide::{Local, Next, key_next, pointer_next, press_next};
+use super::key_event::{client_input_next, keys_or_text};
 use super::ports::Clock;
 use super::present::Commit;
 use super::scroll::scroll_next;
@@ -124,18 +124,10 @@ impl<P: Ports> StampedView<P> {
                     Routed::Client(event) if press => {
                         press_next(&drawn.composed, event.node, &local)
                     }
-                    // A key goes to the focused node first; a focused typing node takes the keys it types with, every other key (and a
-                    // key with no focused node at all) is a window shortcut when a menu line has it.
-                    Routed::Client(SceneEvent {
-                        node,
-                        gesture: Gesture::Key { key, repeat },
-                    }) => client_key_next(
-                        &drawn.composed,
-                        node,
-                        (key.as_str(), repeat),
-                        &shared.settings,
-                        &local,
-                    ),
+                    // A key goes to the focused node first, typed text to the node it is typed in (see `key_event`).
+                    Routed::Client(event) if keys_or_text(&event.gesture) => {
+                        client_input_next(&drawn.composed, event, &shared.settings, &local)
+                    }
                     Routed::Dropped => gesture_key
                         .map_or(Next::Nothing, |key| key_next(&drawn.composed, &key, &local)),
                     Routed::Client(SceneEvent {
@@ -151,14 +143,6 @@ impl<P: Ports> StampedView<P> {
                         (horizontal, vertical),
                         &scroll_now,
                         &scroll_x_now,
-                    ),
-                    Routed::Client(SceneEvent {
-                        node,
-                        gesture: Gesture::TextInput(typed),
-                    }) => type_next(
-                        &drawn.composed,
-                        node,
-                        Edit::Append(typed.as_str().to_owned()),
                     ),
                     Routed::Client(_) => Next::Nothing,
                 }

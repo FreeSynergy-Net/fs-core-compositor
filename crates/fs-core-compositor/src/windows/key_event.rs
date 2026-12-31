@@ -5,27 +5,40 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine::NodeId;
+use fs_core_engine::{Gesture, SceneEvent};
 
 use super::decide::{Edit, Local, Next, block_of, key_next, type_next};
 use crate::compose::{ComposeSettings, Composed, gesture_name, typing_takes};
 
-/// What the key `key` (with its `repeat` flag) routed to `node` comes to.
-pub(super) fn client_key_next(
+/// Whether the gesture is a key or typed text.
+pub(super) fn keys_or_text(gesture: &Gesture) -> bool {
+    matches!(gesture, Gesture::Key { .. } | Gesture::TextInput(_))
+}
+
+/// What a key or typed text routed to a node comes to.
+pub(super) fn client_input_next(
     composed: &Composed,
-    node: NodeId,
-    (key, repeat): (&str, bool),
+    event: SceneEvent,
     settings: &ComposeSettings,
     local: &Local<'_>,
 ) -> Next {
-    let key = gesture_name(key).unwrap_or_default();
-    let typing = block_of(composed.scene(), node)
-        .is_some_and(|block| settings.typing_blocks.contains(&block));
-    if typing && key == "backspace" {
-        type_next(composed, node, Edit::Backspace)
-    } else if (typing && typing_takes(&key, settings.platform)) || repeat {
-        Next::Nothing
-    } else {
-        key_next(composed, &key, local)
+    let node = event.node;
+    match event.gesture {
+        Gesture::TextInput(typed) => {
+            type_next(composed, node, Edit::Append(typed.as_str().to_owned()))
+        }
+        Gesture::Key { key, repeat } => {
+            let key = gesture_name(key.as_str()).unwrap_or_default();
+            let typing = block_of(composed.scene(), node)
+                .is_some_and(|block| settings.typing_blocks.contains(&block));
+            if typing && key == "backspace" {
+                type_next(composed, node, Edit::Backspace)
+            } else if (typing && typing_takes(&key, settings.platform)) || repeat {
+                Next::Nothing
+            } else {
+                key_next(composed, &key, local)
+            }
+        }
+        _ => Next::Nothing,
     }
 }
