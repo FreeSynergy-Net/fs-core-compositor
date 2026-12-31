@@ -12,10 +12,11 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine::{BlockName, MENU_BAR, MENU_ENTRY, Node, NodeState, SlotValue, StateFlag};
+use fs_core_engine::{MENU_BAR, Node};
 
-use super::build::{Build, slot, text};
+use super::build::Build;
 use super::layout::Rect;
+use super::menu_entry::EntryLook;
 use super::note::{ComposeNote, NoteCode};
 use super::refusal::{ComposeCode, ComposeRefusal, refuse};
 use super::routes::Route;
@@ -182,44 +183,36 @@ impl Build<'_> {
                 &depth.to_string(),
             ));
         }
-        let block = BlockName::parse(MENU_ENTRY).expect("a valid block name");
-        let block = self.named(&block)?;
-        let mut node = Node::new(self.id(), block, area.geometry()?);
-        self.menu_nodes.insert(node.id);
         // The label: the message of the description, else the shared text, else the KEY itself (never blank, never a literal of ours). A
         // standard line (made by the expansion) takes its label from the shared pack only, never from the description: a description
         // cannot word the shell's own line as something else.
-        if let Some(key) = &line.label {
+        let shown = line.label.as_ref().map(|key| {
             let own = if line.standard {
                 None
             } else {
                 self.message(key)
             };
-            let shown = own
-                .or_else(|| {
-                    self.settings
-                        .shared_texts
-                        .lookup(key, &self.settings.language)
-                })
-                .unwrap_or_else(|| key.as_str());
-            node = node.with_slot(slot("label")?, SlotValue::Text(text(shown, "label")?));
-        }
-        if let Some(shortcut) = &line.shortcut {
-            node = node.with_slot(
-                slot("shortcut")?,
-                SlotValue::Text(text(shortcut.as_str(), "shortcut")?),
-            );
-        }
-        if line.kind == MenuKind::Separator {
-            node = node.with_slot(slot("separator")?, SlotValue::Flag(true));
-        }
-        let mut path = above.to_vec();
-        path.push(line.element.clone());
+            own.or_else(|| {
+                self.settings
+                    .shared_texts
+                    .lookup(key, &self.settings.language)
+            })
+            .unwrap_or_else(|| key.as_str())
+            .to_owned()
+        });
         // A line is enabled only while every line above it is.
         let enabled = parent_enabled && (!needs_selection(line.on.as_ref()) || self.menu.selected);
-        if !enabled {
-            node = node.with_state(NodeState::default().with(StateFlag::Disabled));
-        }
+        let look = EntryLook {
+            label: shown.as_deref(),
+            shortcut: line.shortcut.as_ref().map(|shortcut| shortcut.as_str()),
+            separator: line.kind == MenuKind::Separator,
+            disabled: !enabled,
+            ..EntryLook::default()
+        };
+        let node = self.menu_entry_node(&look, area)?;
+        let mut path = above.to_vec();
+        path.push(line.element.clone());
+        let mut node = node;
         if enabled
             && line.kind == MenuKind::Command
             && let Some((source, command)) = &line.command

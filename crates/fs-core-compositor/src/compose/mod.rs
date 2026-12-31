@@ -29,6 +29,7 @@ mod copy_cells;
 mod layout;
 mod live;
 mod menu;
+mod menu_entry;
 mod note;
 mod pointer;
 mod record_block;

@@ -216,3 +216,31 @@ fn the_sort_is_one_item_and_its_two_directions_stand_beside_it_only_while_it_is_
         "the directions stand in a column of their own: {words:?}"
     );
 }
+
+#[test]
+fn a_divider_line_of_the_head_menu_carries_nothing_but_its_flag() {
+    let mut case = menu_case();
+    case.menu.head_menu = Some(menu_at(10, 10));
+    let composed = compose(&case.input()).unwrap();
+    let dividers: Vec<_> = entries(&composed)
+        .into_iter()
+        .filter(|node| flagged(node, "separator"))
+        .collect();
+    assert!(!dividers.is_empty(), "the menu has a divider");
+    for divider in dividers {
+        let names: Vec<_> = divider
+            .slots
+            .iter()
+            .map(|slot| slot.name.as_str())
+            .collect();
+        assert_eq!(
+            names,
+            ["separator"],
+            "a divider carries nothing but its flag"
+        );
+        assert!(
+            !divider.state.has(fs_core_engine::StateFlag::Disabled),
+            "a divider is no disabled line"
+        );
+    }
+}

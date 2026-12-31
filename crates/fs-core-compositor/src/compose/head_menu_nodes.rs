@@ -5,11 +5,12 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
-use fs_core_engine::{MENU_ENTRY, Node, NodeState, Point, SlotValue, StateFlag};
+use fs_core_engine::{Node, Point};
 
-use super::build::{Build, slot, text};
+use super::build::Build;
 use super::head_menu::{HeadAction, HeadLine, MenuLine};
 use super::layout::Rect;
+use super::menu_entry::EntryLook;
 use super::refusal::ComposeRefusal;
 
 /// `at` kept inside `start .. start + room` for a part of size `need`.
@@ -84,51 +85,34 @@ impl Build<'_> {
             placed.push((line, at));
         }
         placed.extend(beside);
-        let block = fs_core_engine::BlockName::parse(MENU_ENTRY).expect("a valid block name");
-        let block = self.named(&block)?;
         let mut nodes = Vec::new();
         for (line, at) in placed {
-            nodes.push(self.head_menu_node(&block, line, at, &menu)?);
+            nodes.push(self.head_menu_node(line, at, &menu)?);
         }
         Ok(nodes)
     }
 
     fn head_menu_node(
         &mut self,
-        block: &fs_core_engine::BlockName,
         line: MenuLine,
         at: Rect,
         menu: &super::head_menu::HeadMenu,
     ) -> Result<Node, ComposeRefusal> {
         let locked = matches!(line.action, Some(HeadAction::Locked));
-        let opens = matches!(line.action, Some(HeadAction::Submenu(_)));
-        let mut node = Node::new(self.id(), block.clone(), at.geometry()?);
-        if line.divider {
-            node = node.with_slot(slot("separator")?, SlotValue::Flag(true));
-        } else {
-            node = node.with_slot(slot("label")?, SlotValue::Text(text(&line.label, "label")?));
-            let mut state = NodeState::default();
-            if line.on {
-                state = state.with(StateFlag::Selected);
-            }
-            if line.action.is_none() || locked {
-                state = state.with(StateFlag::Disabled);
-            }
-            node = node.with_state(state);
-            if line.stays_open {
-                node = node.with_slot(slot("stays-open")?, SlotValue::Flag(true));
-            }
-            if locked {
-                node = node.with_slot(slot("locked")?, SlotValue::Flag(true));
-            }
-            if opens {
-                node = node.with_slot(slot("submenu")?, SlotValue::Flag(true));
-                if menu.sub_open {
-                    node = node.with_slot(slot("open")?, SlotValue::Flag(true));
-                }
-            }
-        }
-        self.menu_nodes.insert(node.id);
+        let look = EntryLook {
+            label: (!line.divider).then_some(line.label.as_str()),
+            separator: line.divider,
+            disabled: !line.divider && (line.action.is_none() || locked),
+            selected: !line.divider && line.on,
+            stays_open: !line.divider && line.stays_open,
+            locked: !line.divider && locked,
+            submenu: !line.divider && matches!(line.action, Some(HeadAction::Submenu(_))),
+            open: !line.divider
+                && menu.sub_open
+                && matches!(line.action, Some(HeadAction::Submenu(_))),
+            ..EntryLook::default()
+        };
+        let node = self.menu_entry_node(&look, at)?;
         if let Some(action) = line.action {
             self.head_lines.push(HeadLine {
                 action,
