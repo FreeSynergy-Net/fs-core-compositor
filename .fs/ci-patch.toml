@@ -1,6 +1,6 @@
-# Patch file for the patch-by-sha CI of fs-core-compositor (this branch). The crates this branch depends on, by pushed shas or tags. The index string stays the org index the tool accepts today (the tool still refuses the sparse one: card of the tool); goes away at the land head.
+# Patch file for the patch-by-sha CI of fs-core-compositor (this branch): the crates this branch depends on, by pushed shas or tags; the index is the sparse Repository index. Goes away at the land head.
 [registries.freesynergy]
-index = "https://github.com/FreeSynergy-Net/fs-crates"
+index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
 
 [patch.freesynergy]
 fs-core-value = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
