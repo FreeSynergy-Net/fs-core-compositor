@@ -160,6 +160,7 @@ impl Build<'_> {
                 Scroll {
                     place: place.element.clone(),
                     last_first,
+                    page: fit,
                     last_x: 0,
                 },
             );
@@ -183,6 +184,7 @@ impl Build<'_> {
                     Scroll {
                         place: place.element.clone(),
                         last_first,
+                        page: fit,
                         last_x: 0,
                     },
                 );

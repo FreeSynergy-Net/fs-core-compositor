@@ -65,6 +65,8 @@ pub(super) struct Local<'a> {
     pub(super) focus: Option<&'a ElementId>,
     /// What was typed, by place (handed over as the parameters of a press).
     pub(super) typed: &'a std::collections::BTreeMap<ElementId, String>,
+    /// The first shown item of each list that does not fit, by place (what a page key moves from).
+    pub(super) scroll: &'a std::collections::BTreeMap<ElementId, usize>,
     pub(super) selection: Option<&'a Reference>,
     pub(super) sort: &'a std::collections::BTreeMap<ElementId, SortChoice>,
     pub(super) drag: Option<usize>,
@@ -275,6 +277,9 @@ pub(super) fn key_next(composed: &Composed, key: &str, local: &Local<'_>) -> Nex
         return composed
             .next_focus(local.focus, key == "shift-tab")
             .map_or(Next::Nothing, |place| Next::Focus(Some(place.clone())));
+    }
+    if let Some(next) = super::scroll::page_next(composed, key, local.scroll) {
+        return next;
     }
     composed
         .shortcut(key)

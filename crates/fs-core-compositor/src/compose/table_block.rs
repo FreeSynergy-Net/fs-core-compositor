@@ -93,6 +93,7 @@ impl Build<'_> {
         let scroll = place_key.map(|place| Scroll {
             place,
             last_first,
+            page: fit,
             last_x: sideways.most,
         });
         let more_rows = grid.rows.len() > fit;

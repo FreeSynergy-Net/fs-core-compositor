@@ -56,3 +56,30 @@ pub(super) fn scroll_next(
     };
     Next::Scroll(scroll.place.clone(), first)
 }
+
+/// What a page key comes to over the list that scrolls (the first one in the order of the description): `page-down` and `page-up` move by
+/// one page less one item (the last item stays in view), `home` goes to the first item, `end` to the last page. None for any other key or
+/// when nothing scrolls.
+pub(super) fn page_next(
+    composed: &Composed,
+    key: &str,
+    now: &std::collections::BTreeMap<ElementId, usize>,
+) -> Option<Next> {
+    if !matches!(key, "page-down" | "page-up" | "home" | "end") {
+        return None;
+    }
+    let scroll = composed.paging_target()?;
+    let current = now
+        .get(&scroll.place)
+        .copied()
+        .unwrap_or(0)
+        .min(scroll.last_first);
+    let step = scroll.page.saturating_sub(1).max(1);
+    let first = match key {
+        "page-down" => current.saturating_add(step).min(scroll.last_first),
+        "page-up" => current.saturating_sub(step),
+        "home" => 0,
+        _ => scroll.last_first,
+    };
+    Some(Next::Scroll(scroll.place.clone(), first))
+}

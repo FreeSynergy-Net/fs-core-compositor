@@ -34,6 +34,8 @@ pub(crate) struct Route {
 pub(crate) struct Scroll {
     pub(crate) place: ElementId,
     pub(crate) last_first: usize,
+    /// How many items one page shows (what a page key moves by).
+    pub(crate) page: usize,
     /// How far a table can be scrolled sideways, in pixels (0: not at all).
     pub(crate) last_x: u32,
 }
@@ -110,6 +112,11 @@ impl Composed {
     /// The path of the menu line a node opens or closes (a line with lines below it), if it is one.
     pub(crate) fn opener(&self, node: NodeId) -> Option<&[ElementId]> {
         self.openers.get(&node).map(Vec::as_slice)
+    }
+
+    /// The list a page key moves: the first place (in the order of the description) that scrolls.
+    pub(crate) fn paging_target(&self) -> Option<&Scroll> {
+        self.scrolls.values().min_by(|a, b| a.place.cmp(&b.place))
     }
 
     /// The place a node of a list scrolls (the list node or one of its items), if that list does not fit.

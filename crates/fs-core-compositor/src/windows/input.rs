@@ -95,6 +95,7 @@ impl<P: Ports> StampedView<P> {
                 open: &open_now,
                 focus: focus_now.as_ref(),
                 typed: &typed_now,
+                scroll: &scroll_now,
                 selection: selection_now.as_ref(),
                 sort: &sort_now,
                 drag: drag_now,

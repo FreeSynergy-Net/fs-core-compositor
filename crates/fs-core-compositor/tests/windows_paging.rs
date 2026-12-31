@@ -245,3 +245,28 @@ fn press(x: i32, y: i32) -> RawInput {
         gesture: Gesture::Press(Point { x, y }),
     }
 }
+
+#[test]
+fn the_page_keys_move_a_list_by_one_page_less_one_item_and_home_and_end_go_to_the_ends() {
+    let fake = setup(200);
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    let window = view.open(request(&anna)).unwrap();
+    let fit = shown(&fake).len();
+    let key = windows_support::menu::key;
+    assert_eq!(
+        view.input(window, key("page-down")).unwrap(),
+        InputOutcome::Ignored
+    );
+    assert_eq!(
+        shown(&fake)[0],
+        format!("Task {}", fit - 1),
+        "a page less the item that stays in view"
+    );
+    view.input(window, key("page-up")).unwrap();
+    assert_eq!(shown(&fake)[0], "Task 0");
+    view.input(window, key("end")).unwrap();
+    assert_eq!(shown(&fake)[0], format!("Task {}", 200 - fit));
+    view.input(window, key("home")).unwrap();
+    assert_eq!(shown(&fake)[0], "Task 0");
+}
