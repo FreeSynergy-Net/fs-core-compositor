@@ -243,6 +243,8 @@ pub struct Action {
     pub command: CommandName,
     /// Whether the reader is asked first.
     pub confirm: bool,
+    /// The condition under which the action is valid (`selected`: only while a record is selected, and the request then carries it).
+    pub on: Option<MenuCondition>,
 }
 
 /// A view.

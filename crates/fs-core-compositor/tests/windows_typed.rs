@@ -150,3 +150,25 @@ fn nothing_typed_hands_over_no_parameter() {
         "no field shows a value and nothing was typed"
     );
 }
+
+#[test]
+fn a_button_with_the_condition_selected_hands_off_nothing_while_no_record_is_selected() {
+    let described = FORM.replace(
+        "command = \"tasks.save\"",
+        "command = \"tasks.save\"\non = \"selected\"",
+    );
+    let fake = fakes_described(
+        fs_core_compositor::windows::CompositorLimits::standard(),
+        vec![(frontend(), read_text(&described))],
+    );
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    let window = view.open(request(&anna)).unwrap();
+    let save = nodes(&fake, "text").pop().expect("the button place");
+    let (x, y) = center(&save);
+    assert_eq!(
+        view.input(window, press(x, y)).unwrap(),
+        InputOutcome::Ignored,
+        "Save changes the selected record: with none selected there is nothing to hand off"
+    );
+}

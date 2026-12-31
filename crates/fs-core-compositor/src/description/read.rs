@@ -14,7 +14,7 @@ use super::limits::{OTHER_ROWS_CEILING, ReadLimits};
 use super::model::{Action, Description, Message, Requires, Schema, Source, View, ViewOrder};
 use super::names::{CommandName, ElementId, KnownBlocks, Name, ScopeToken, Text};
 use super::sample::Sample;
-use super::words::{Confirmation, DROPPED_TRIGGER_WORDS, OrderBy, Trigger, Word};
+use super::words::{Confirmation, DROPPED_TRIGGER_WORDS, MenuCondition, OrderBy, Trigger, Word};
 
 type Found<T> = Result<T, DescriptionRefusal>;
 
@@ -189,6 +189,7 @@ fn action(row: &mut Fields) -> Found<Action> {
         source: row.req_uint("source")?,
         command: row.req_typed("command", "command", CommandName::parse)?,
         confirm: row.word::<Confirmation>("confirm")?.is_some(),
+        on: row.word::<MenuCondition>("on")?,
     })
 }
 

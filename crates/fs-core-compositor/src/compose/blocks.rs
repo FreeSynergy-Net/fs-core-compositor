@@ -73,6 +73,12 @@ impl Build<'_> {
         area: Rect,
     ) -> Result<Node, ComposeRefusal> {
         let node = self.block_node(place, block, area)?;
+        let selected = self
+            .action_for(place)
+            .is_some_and(|action| super::menu::needs_selection(action.on.as_ref()));
+        if selected && let Some(route) = self.routes.get_mut(&node.id) {
+            route.needs_selection = true;
+        }
         self.typed_value(node, place, block)
     }
 
