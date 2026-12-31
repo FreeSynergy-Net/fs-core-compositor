@@ -62,6 +62,7 @@ impl<P: Ports> StampedView<P> {
             }
             owned.menu.selected = selection.is_some();
             owned.menu.selection = selection;
+            owned.menu.typed.clear();
             (
                 owned.state.clone(),
                 owned.drawn.as_ref().map(|d| d.target),

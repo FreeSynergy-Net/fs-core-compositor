@@ -110,7 +110,10 @@ impl ComposeSettings {
             })
             .collect(),
             records: 256,
-            single_record_blocks: vec![BlockName::parse("detail-page").expect("a valid name")],
+            single_record_blocks: vec![
+                BlockName::parse("detail-page").expect("a valid name"),
+                BlockName::parse("form-field").expect("a valid name"),
+            ],
             table_blocks: vec![BlockName::parse("table").expect("a valid name")],
             min_column_width: super::table_scroll::MIN_COLUMN_DEFAULT,
             flag_slots: vec![SlotName::parse("problem").expect("a valid name")],

@@ -216,3 +216,84 @@ fn a_selection_whose_record_is_no_longer_drawn_goes_and_its_line_hands_off_nothi
     );
     assert_eq!(fake.sink.handed().len(), 0, "nothing was handed off");
 }
+
+/// The tasks list with a text field bound to the title of the record.
+fn with_field() -> String {
+    let mut text = with_menu(true);
+    text.push_str(
+        r#"
+[[page.place]]
+elem = "block:main/field"
+at = "field"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "bind:field/1"
+slot = "value"
+nth = 0
+field = "title"
+role = "input"
+"#,
+    );
+    text
+}
+
+fn field_value(fake: &Fakes) -> Option<String> {
+    nodes_of(fake, "form-field").first().and_then(|node| {
+        node.slots.iter().find_map(|slot| match &slot.value {
+            fs_core_engine::SlotValue::Text(text) if slot.name.as_str() == "value" => {
+                Some(text.as_str().to_owned())
+            }
+            _ => None,
+        })
+    })
+}
+
+#[test]
+fn a_text_field_shows_the_selected_record_and_forgets_what_was_typed_when_the_selection_moves() {
+    let fake = fakes_described(
+        CompositorLimits::standard(),
+        vec![(frontend(), read_text(&with_field()))],
+    );
+    fake.link.admit_everywhere(
+        Admitted {
+            module: ModuleName::parse("tasks").unwrap(),
+            need: Need::at_least(1),
+        },
+        1,
+        vec![FormData {
+            form: task_form(),
+            pages: vec![RECORDS.as_bytes().to_vec()],
+        }],
+    );
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    let window = view.open(request(&anna)).unwrap();
+    assert_eq!(field_value(&fake).as_deref(), Some("Buy bread"));
+    let (ix, iy) = center(&nodes_of(&fake, "item")[1]);
+    view.input(window, press(ix, iy)).unwrap();
+    assert_eq!(
+        field_value(&fake).as_deref(),
+        Some("Call Ben"),
+        "the field follows the selected record"
+    );
+    let (fx, fy) = center(&nodes_of(&fake, "form-field")[0]);
+    view.input(window, press(fx, fy)).unwrap();
+    view.input(
+        window,
+        RawInput {
+            position: None,
+            gesture: Gesture::TextInput(fs_core_engine::DisplayText::new("!").unwrap()),
+        },
+    )
+    .unwrap();
+    assert_eq!(field_value(&fake).as_deref(), Some("Call Ben!"));
+    let (ix, iy) = center(&nodes_of(&fake, "item")[0]);
+    view.input(window, press(ix, iy)).unwrap();
+    assert_eq!(
+        field_value(&fake).as_deref(),
+        Some("Buy bread"),
+        "typed text is gone with the selection that it belonged to"
+    );
+}
