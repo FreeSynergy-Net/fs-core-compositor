@@ -14,7 +14,8 @@ use crate::description::Name;
 /// What a kind makes of a typed text: the text to show, or the word of the problem.
 pub type KindCheck = fn(&str) -> Result<String, String>;
 
-/// The link a valid text of the kind gives (`mailto:...`, `tel:...`), when the kind has one.
+/// The link a valid text of the kind gives (`mailto:...`, `tel:...`), when the kind has one. A link function builds ONLY fixed-scheme links
+/// (the scheme is part of the kind, never taken from the text), and the engine opens only the schemes on its own allow list.
 pub type KindLink = fn(&str) -> Option<String>;
 
 /// One kind of value.
