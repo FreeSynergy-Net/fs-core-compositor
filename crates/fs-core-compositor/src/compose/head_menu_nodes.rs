@@ -10,7 +10,7 @@ use fs_core_engine::{Node, Point};
 use super::build::Build;
 use super::head_menu::{HeadAction, HeadLine, MenuLine};
 use super::layout::Rect;
-use super::menu_entry::EntryLook;
+use super::menu_entry::{EntryFlag, EntryLook};
 use super::refusal::ComposeRefusal;
 
 /// `at` kept inside `start .. start + room` for a part of size `need`.
@@ -99,18 +99,26 @@ impl Build<'_> {
         menu: &super::head_menu::HeadMenu,
     ) -> Result<Node, ComposeRefusal> {
         let locked = matches!(line.action, Some(HeadAction::Locked));
+        let submenu = matches!(line.action, Some(HeadAction::Submenu(_)));
+        let flags = if line.divider {
+            vec![EntryFlag::Separator]
+        } else {
+            [
+                (line.action.is_none() || locked).then_some(EntryFlag::Disabled),
+                line.on.then_some(EntryFlag::Selected),
+                line.stays_open.then_some(EntryFlag::StaysOpen),
+                locked.then_some(EntryFlag::Locked),
+                submenu.then_some(EntryFlag::Submenu),
+                (submenu && menu.sub_open).then_some(EntryFlag::Open),
+            ]
+            .into_iter()
+            .flatten()
+            .collect()
+        };
         let look = EntryLook {
             label: (!line.divider).then_some(line.label.as_str()),
-            separator: line.divider,
-            disabled: !line.divider && (line.action.is_none() || locked),
-            selected: !line.divider && line.on,
-            stays_open: !line.divider && line.stays_open,
-            locked: !line.divider && locked,
-            submenu: !line.divider && matches!(line.action, Some(HeadAction::Submenu(_))),
-            open: !line.divider
-                && menu.sub_open
-                && matches!(line.action, Some(HeadAction::Submenu(_))),
-            ..EntryLook::default()
+            shortcut: None,
+            flags,
         };
         let node = self.menu_entry_node(&look, at)?;
         if let Some(action) = line.action {

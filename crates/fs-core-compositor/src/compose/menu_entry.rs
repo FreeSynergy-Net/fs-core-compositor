@@ -12,27 +12,40 @@ use super::build::{Build, slot, text};
 use super::layout::Rect;
 use super::refusal::ComposeRefusal;
 
-/// What one menu line shows. A divider shows nothing else: it carries only the flag `separator`, so it never hovers and is no press target.
+/// One property of a menu line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum EntryFlag {
+    /// A divider line: it carries only the flag `separator`, so it never hovers and is no press target.
+    Separator,
+    /// The line does nothing (state `Disabled`).
+    Disabled,
+    /// The line is checked or selected (state `Selected`).
+    Selected,
+    /// A press leaves the menu open (flag `stays-open`).
+    StaysOpen,
+    /// The line is shown but locked (flag `locked`).
+    Locked,
+    /// The line opens a submenu (flag `submenu`).
+    Submenu,
+    /// The submenu of the line is shown (flag `open`).
+    Open,
+}
+
+/// What one menu line shows.
 #[derive(Clone, Debug, Default)]
 pub(super) struct EntryLook<'a> {
     /// The displayed label (none: the line has no label slot).
     pub(super) label: Option<&'a str>,
     /// The shortcut as written.
     pub(super) shortcut: Option<&'a str>,
-    /// A divider line.
-    pub(super) separator: bool,
-    /// The line does nothing (state `Disabled`).
-    pub(super) disabled: bool,
-    /// The line is checked or selected (state `Selected`).
-    pub(super) selected: bool,
-    /// A press leaves the menu open (flag `stays-open`).
-    pub(super) stays_open: bool,
-    /// The line is shown but locked (flag `locked`).
-    pub(super) locked: bool,
-    /// The line opens a submenu (flag `submenu`).
-    pub(super) submenu: bool,
-    /// The submenu of the line is shown (flag `open`).
-    pub(super) open: bool,
+    /// The properties of the line.
+    pub(super) flags: Vec<EntryFlag>,
+}
+
+impl EntryLook<'_> {
+    fn has(&self, flag: EntryFlag) -> bool {
+        self.flags.contains(&flag)
+    }
 }
 
 impl Build<'_> {
@@ -45,7 +58,7 @@ impl Build<'_> {
         let block = BlockName::parse(MENU_ENTRY).expect("a valid block name");
         let block = self.named(&block)?;
         let mut node = Node::new(self.id(), block, at.geometry()?);
-        if look.separator {
+        if look.has(EntryFlag::Separator) {
             node = node.with_slot(slot("separator")?, SlotValue::Flag(true));
         } else {
             if let Some(label) = look.label {
@@ -59,22 +72,22 @@ impl Build<'_> {
             }
         }
         let mut state = NodeState::default();
-        if look.selected {
+        if look.has(EntryFlag::Selected) {
             state = state.with(StateFlag::Selected);
         }
-        if look.disabled {
+        if look.has(EntryFlag::Disabled) {
             state = state.with(StateFlag::Disabled);
         }
-        if look.selected || look.disabled {
+        if look.has(EntryFlag::Selected) || look.has(EntryFlag::Disabled) {
             node = node.with_state(state);
         }
-        for (name, on) in [
-            ("stays-open", look.stays_open),
-            ("locked", look.locked),
-            ("submenu", look.submenu),
-            ("open", look.open),
+        for (name, flag) in [
+            ("stays-open", EntryFlag::StaysOpen),
+            ("locked", EntryFlag::Locked),
+            ("submenu", EntryFlag::Submenu),
+            ("open", EntryFlag::Open),
         ] {
-            if on {
+            if look.has(flag) {
                 node = node.with_slot(slot(name)?, SlotValue::Flag(true));
             }
         }

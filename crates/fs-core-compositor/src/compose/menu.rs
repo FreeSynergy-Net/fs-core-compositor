@@ -16,11 +16,11 @@ use fs_core_engine::{MENU_BAR, Node};
 
 use super::build::Build;
 use super::layout::Rect;
-use super::menu_entry::EntryLook;
+use super::menu_entry::{EntryFlag, EntryLook};
 use super::note::{ComposeNote, NoteCode};
 use super::refusal::{ComposeCode, ComposeRefusal, refuse};
 use super::routes::Route;
-use crate::description::{ElementId, MenuCondition, MenuKind, MenuLine};
+use crate::description::{ElementId, MenuCondition, MenuKind, MenuLine, Text};
 
 /// The window-local state a window is composed with (the menu and the focus). It is never stored by the description, never persisted and never leaves the window.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -204,10 +204,14 @@ impl Build<'_> {
         let enabled = parent_enabled && (!needs_selection(line.on.as_ref()) || self.menu.selected);
         let look = EntryLook {
             label: shown.as_deref(),
-            shortcut: line.shortcut.as_ref().map(|shortcut| shortcut.as_str()),
-            separator: line.kind == MenuKind::Separator,
-            disabled: !enabled,
-            ..EntryLook::default()
+            shortcut: line.shortcut.as_ref().map(Text::as_str),
+            flags: [
+                (line.kind == MenuKind::Separator).then_some(EntryFlag::Separator),
+                (!enabled).then_some(EntryFlag::Disabled),
+            ]
+            .into_iter()
+            .flatten()
+            .collect(),
         };
         let node = self.menu_entry_node(&look, area)?;
         let mut path = above.to_vec();
