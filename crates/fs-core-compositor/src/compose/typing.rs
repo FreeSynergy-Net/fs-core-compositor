@@ -46,7 +46,13 @@ impl Build<'_> {
             field,
             shown,
         });
-        if let Some(typed) = self.menu.typed.get(&place.element) {
+        // A secret field stays masked while it is typed into: the scene never holds the typed text of a secret (it would reach copy,
+        // screenshots and the inspect view); the typed text goes to the sink only.
+        let masked = node
+            .slots
+            .iter()
+            .any(|slot| slot.name.as_str() == "value" && slot.value == SlotValue::Masked);
+        if let Some(typed) = self.menu.typed.get(&place.element).filter(|_| !masked) {
             node.slots.retain(|slot| slot.name.as_str() != "value");
             node = node.with_slot(slot("value")?, SlotValue::Text(text(typed, "value")?));
         }

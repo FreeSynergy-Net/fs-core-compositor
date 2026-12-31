@@ -297,3 +297,85 @@ fn a_text_field_shows_the_selected_record_and_forgets_what_was_typed_when_the_se
         "typed text is gone with the selection that it belonged to"
     );
 }
+
+#[test]
+fn typing_into_a_secret_field_never_draws_the_text() {
+    let described = with_field().replace("field = \"title\"", "field = \"token\"");
+    let fake = fakes_described(
+        CompositorLimits::standard(),
+        vec![(frontend(), read_text(&described))],
+    );
+    fake.link.admit_everywhere(
+        Admitted {
+            module: ModuleName::parse("tasks").unwrap(),
+            need: Need::at_least(1),
+        },
+        1,
+        vec![FormData {
+            form: task_form(),
+            pages: vec![RECORDS.as_bytes().to_vec()],
+        }],
+    );
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    let window = view.open(request(&anna)).unwrap();
+    let (fx, fy) = center(&nodes_of(&fake, "form-field")[0]);
+    view.input(window, press(fx, fy)).unwrap();
+    view.input(
+        window,
+        RawInput {
+            position: None,
+            gesture: Gesture::TextInput(fs_core_engine::DisplayText::new("hunter2").unwrap()),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        field_value(&fake),
+        None,
+        "a secret field has no text value in the scene"
+    );
+    let field = &nodes_of(&fake, "form-field")[0];
+    assert!(
+        field
+            .slots
+            .iter()
+            .any(|slot| slot.name.as_str() == "value"
+                && slot.value == fs_core_engine::SlotValue::Masked),
+        "the field stays masked"
+    );
+}
+
+#[test]
+fn bidi_and_zero_width_characters_are_not_typed() {
+    let fake = fakes_described(
+        CompositorLimits::standard(),
+        vec![(frontend(), read_text(&with_field()))],
+    );
+    fake.link.admit_everywhere(
+        Admitted {
+            module: ModuleName::parse("tasks").unwrap(),
+            need: Need::at_least(1),
+        },
+        1,
+        vec![FormData {
+            form: task_form(),
+            pages: vec![RECORDS.as_bytes().to_vec()],
+        }],
+    );
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    let window = view.open(request(&anna)).unwrap();
+    let (fx, fy) = center(&nodes_of(&fake, "form-field")[0]);
+    view.input(window, press(fx, fy)).unwrap();
+    view.input(
+        window,
+        RawInput {
+            position: None,
+            gesture: Gesture::TextInput(
+                fs_core_engine::DisplayText::new("a\u{202e}b\u{200b}c").unwrap(),
+            ),
+        },
+    )
+    .unwrap();
+    assert_eq!(field_value(&fake).as_deref(), Some("Buy breadabc"));
+}

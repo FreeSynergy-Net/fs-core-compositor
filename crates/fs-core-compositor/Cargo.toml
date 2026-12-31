@@ -10,6 +10,7 @@ rust-version.workspace = true
 publish = ["freesynergy"]
 
 [dependencies]
+fs-core-characters = { version = "0.5.0", registry = "freesynergy" }
 fs-core-value = { version = "0.4.0", registry = "freesynergy" }
 fs-core-code = { version = "0.4.0", registry = "freesynergy" }
 # The entry contract the window table implements.

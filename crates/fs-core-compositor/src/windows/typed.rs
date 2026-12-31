@@ -5,6 +5,7 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use fs_core_characters::is_format_character;
 use fs_core_compositor_contract::{EngineRefusal, WindowRef};
 
 use super::actor::Actor;
@@ -42,7 +43,11 @@ impl<P: Ports> StampedView<P> {
             match edit {
                 Edit::Append(more) => {
                     let room = TYPED_MAX.saturating_sub(text.chars().count());
-                    text.extend(more.chars().filter(|c| !c.is_control()).take(room));
+                    text.extend(
+                        more.chars()
+                            .filter(|c| !c.is_control() && !is_format_character(*c))
+                            .take(room),
+                    );
                 }
                 Edit::Backspace => {
                     text.pop();
