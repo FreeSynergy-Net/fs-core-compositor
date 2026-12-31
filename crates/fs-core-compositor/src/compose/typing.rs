@@ -10,7 +10,7 @@ use fs_core_engine::{Node, SlotValue};
 use super::build::{Build, slot, text};
 use super::refusal::ComposeRefusal;
 use super::routes::InputField;
-use crate::description::{BindFrom, BlockPlace, Place};
+use crate::description::{BindFrom, BlockPlace, Name, Place};
 
 /// The most characters one typing place holds (a bound, not a limit of the engine).
 pub(crate) const TYPED_MAX: usize = 1024;
@@ -27,9 +27,9 @@ impl Build<'_> {
         if !self.settings.typing_blocks.contains(&block.block) {
             return Ok(node);
         }
-        let Some(field) = block.binds.iter().find_map(|bind| match &bind.from {
+        let Some((field, kind)) = block.binds.iter().find_map(|bind| match &bind.from {
             BindFrom::Field { path, .. } if bind.slot.as_str() == "value" => {
-                Some(path.as_str().to_owned())
+                Some((path.as_str().to_owned(), bind.kind.clone()))
             }
             _ => None,
         }) else {
@@ -56,6 +56,64 @@ impl Build<'_> {
             node.slots.retain(|slot| slot.name.as_str() != "value");
             node = node.with_slot(slot("value")?, SlotValue::Text(text(typed, "value")?));
         }
+        self.kind_slots(node, kind.as_ref())
+    }
+
+    /// A field of a kind the host knows takes everything from the kind: the input hint, the refusal of the kind's own check (its words
+    /// come from the shared texts, else the key itself) and the link of a valid text. A text that is empty is not checked here.
+    fn kind_slots(&self, mut node: Node, kind: Option<&Name>) -> Result<Node, ComposeRefusal> {
+        let Some((name, kind)) =
+            kind.and_then(|name| Some((name, self.settings.field_kinds.get(name)?)))
+        else {
+            return Ok(node);
+        };
+        node = node.with_slot(
+            slot("input-hint")?,
+            SlotValue::Text(text(&kind.input_hint, "input-hint")?),
+        );
+        let shown = node.slots.iter().find_map(|slot| match &slot.value {
+            SlotValue::Text(value) if slot.name.as_str() == "value" => {
+                Some(value.as_str().to_owned())
+            }
+            _ => None,
+        });
+        let Some(shown) = shown.filter(|shown| !shown.trim().is_empty()) else {
+            return Ok(node);
+        };
+        match (kind.check)(&shown) {
+            Ok(_) => {
+                if let Some(link) = kind.link.and_then(|link| link(&shown)) {
+                    node = node.with_slot(slot("link")?, SlotValue::Text(text(&link, "link")?));
+                }
+            }
+            Err(word) => {
+                let key = format!("{}-{}", name.as_str(), kebab(&word));
+                let words = Name::parse(&key)
+                    .and_then(|key| {
+                        self.settings
+                            .shared_texts
+                            .lookup(&key, &self.settings.language)
+                    })
+                    .unwrap_or(word.as_str());
+                node = node.with_slot(slot("problem")?, SlotValue::Text(text(words, "problem")?));
+            }
+        }
         Ok(node)
     }
+}
+
+/// `MissingAt` as `missing-at`: the word of a problem as the key of its text.
+fn kebab(word: &str) -> String {
+    let mut out = String::new();
+    for (index, c) in word.chars().enumerate() {
+        if c.is_ascii_uppercase() {
+            if index > 0 {
+                out.push('-');
+            }
+            out.push(c.to_ascii_lowercase());
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }

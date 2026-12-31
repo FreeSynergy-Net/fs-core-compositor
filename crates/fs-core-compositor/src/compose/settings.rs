@@ -54,6 +54,7 @@ pub struct ComposeSettings {
     pub(crate) min_column_width: u32,
     pub(crate) flag_slots: Vec<SlotName>,
     pub(crate) shared_texts: SharedTexts,
+    pub(crate) field_kinds: super::field_kinds::FieldKinds,
     pub(crate) grid_layouts: super::grid_layouts::GridLayouts,
 }
 
@@ -119,6 +120,7 @@ impl ComposeSettings {
             flag_slots: vec![SlotName::parse("problem").expect("a valid name")],
             record_list_blocks: vec![BlockName::parse("checklist").expect("a valid name")],
             shared_texts: SharedTexts::new(),
+            field_kinds: super::field_kinds::FieldKinds::new(),
             grid_layouts: super::grid_layouts::GridLayouts::default(),
         }
     }
@@ -262,6 +264,13 @@ impl ComposeSettings {
     #[must_use]
     pub fn with_records(mut self, count: usize) -> Self {
         self.records = count.clamp(1, RECORDS_CODE_CEILING);
+        self
+    }
+
+    /// The kinds of value the host knows (what a field of a kind checks, hints and links).
+    #[must_use]
+    pub fn with_field_kinds(mut self, kinds: super::field_kinds::FieldKinds) -> Self {
+        self.field_kinds = kinds;
         self
     }
 

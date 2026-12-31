@@ -81,6 +81,7 @@ fn bind(row: &mut Fields) -> Found<Bind> {
         nth,
         from,
         source: row.uint("source")?,
+        kind: row.typed("kind", "name", Name::parse)?,
     })
 }
 

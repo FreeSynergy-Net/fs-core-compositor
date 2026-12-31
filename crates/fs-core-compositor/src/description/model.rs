@@ -201,6 +201,9 @@ pub struct Bind {
     pub from: BindFrom,
     /// The number of the source (only for a grouping): the heads of the groups come from there.
     pub source: Option<u32>,
+    /// The kind of value the field holds (`email-address`, `phone-number`): the host's table of field kinds says what a field of it checks,
+    /// hints and links; the compositor knows no kind by name.
+    pub kind: Option<Name>,
 }
 
 /// What a slot binds to.
