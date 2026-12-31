@@ -218,7 +218,7 @@ impl ComposeSettings {
         self
     }
 
-    /// With key combinations the trusted layer keeps IN ADDITION to the ONE table of the door (`fs-core-door-keys`: the OS chords and the
+    /// With key combinations the trusted layer keeps IN ADDITION to the ONE table of the door (`fs-door-keys`: the OS chords and the
     /// reserved modifiers of the platform; settings can only add, never remove one). A menu shortcut that is the same combination on
     /// the platform of the settings (`Primary` resolved) is refused at compose.
     #[must_use]

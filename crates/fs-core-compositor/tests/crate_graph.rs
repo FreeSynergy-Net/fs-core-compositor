@@ -8,7 +8,7 @@
 const ALLOWED: [&str; 10] = [
     "fs-core-compositor-component",
     "fs-object-grid-layout",
-    "fs-core-door-keys",
+    "fs-door-keys",
     "fs-object-shortcut",
     "fs-core-code",
     "fs-core-value",

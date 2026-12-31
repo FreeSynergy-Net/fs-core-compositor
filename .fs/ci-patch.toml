@@ -1,17 +1,9 @@
-# Patch file for the patch-by-sha CI of fs-core-compositor (this branch). Only the crates this branch's four crates depend on, by pushed shas.
-# Goes into the branch as .fs/ci-patch.toml once the variant of the patch-by-sha CI is approved. Updated 28.12.
+# Patch file for the patch-by-sha CI of fs-core-compositor (this branch): ONLY the crates the index does not carry yet (door keys, grid layout, objects and the TOML format they use), by pushed shas. Everything else comes from the index. Goes away at the land head.
 [registries.freesynergy]
-index = "https://github.com/FreeSynergy-Net/fs-crates"
+index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
 
 [patch.freesynergy]
-fs-core-value = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
-fs-core-code = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
-fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "6ee5e2cb8348052af534fb82a58ab6610ce2b9ca" }
-fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "6ee5e2cb8348052af534fb82a58ab6610ce2b9ca" }
-fs-object-shortcut = { git = "https://github.com/FreeSynergy-Net/fs-object-shortcut", rev = "c5ac1e7a73f57e9b2d65fe47eb2a9711e33b1bc0" }
 fs-core-format-toml = { git = "https://github.com/FreeSynergy-Net/fs-core-format", rev = "ea6e5d3e0df529cb744115d83204e9fc3f1d36a5" }
-fs-core-door-keys = { git = "https://github.com/FreeSynergy-Net/fs-core-door", rev = "b15811a8c0d576d797e945b99dac8bb1a133f23e" }
+fs-door-keys = { git = "https://github.com/FreeSynergy-Net/fs-module-door", rev = "9dda6caedb47b91d42b2db16995e73149cc89ec2" }
 fs-object-grid-layout = { git = "https://github.com/FreeSynergy-Net/fs-object-grid-layout", rev = "be05023e2d6bd3066261678bbb98cc905ab9911f" }
 fs-core-objects = { git = "https://github.com/FreeSynergy-Net/fs-core-objects", rev = "60ff53515cc961c8c46f6e1509fbf3a83ad20735" }
-fs-core-time = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
-fs-core-characters = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "c63f3e3b4cedf1109c5e34bdfa645d318db02b76" }

@@ -1,7 +1,7 @@
 //! Keys: the table of shortcuts of a description (one route per combination, keyed by the shortcut RESOLVED for the platform: `Primary`
 //! is Control or Meta there; a duplicate or a key the trusted layer keeps is refused at compose), the shortcut a key gesture of the engine
 //! stands for, and the rule which keys a focused typing node takes. The notation is read by `fs-object-shortcut`, the reserved keys
-//! are the answer of the door table (`fs-core-door-keys`).
+//! are the answer of the door table (`fs-door-keys`).
 //!
 //! Pattern: Pure functions over the description; no state.
 //!
