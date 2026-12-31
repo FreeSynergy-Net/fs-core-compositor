@@ -19,6 +19,7 @@ mod fit;
 mod head;
 mod head_menu;
 mod input;
+mod key_event;
 mod limits;
 mod place;
 mod ports;

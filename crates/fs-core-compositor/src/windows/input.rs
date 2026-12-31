@@ -16,14 +16,15 @@ use super::action::ActionSink;
 use super::action::{ActionAnswer, CompositorEvent, InputOutcome};
 use super::actor::{Actor, ActorKind};
 use super::compositor::{Ports, StampedView};
-use super::decide::{Edit, Local, Next, block_of, key_next, pointer_next, press_next, type_next};
+use super::decide::{Edit, Local, Next, key_next, pointer_next, press_next, type_next};
+use super::key_event::client_key_next;
 use super::ports::Clock;
 use super::present::Commit;
 use super::scroll::scroll_next;
 
 use fs_core_compositor_contract::Engine;
 
-use crate::compose::{gesture_name, typing_takes};
+use crate::compose::gesture_name;
 
 impl<P: Ports> StampedView<P> {
     /// A word of an AI actor on a window that does not carry the AI mark yet draws the window again WITH the mark, before anything else
@@ -128,19 +129,13 @@ impl<P: Ports> StampedView<P> {
                     Routed::Client(SceneEvent {
                         node,
                         gesture: Gesture::Key { key, repeat },
-                    }) => {
-                        let key = gesture_name(key.as_str()).unwrap_or_default();
-                        let typing = block_of(drawn.composed.scene(), node)
-                            .is_some_and(|block| shared.settings.typing_blocks.contains(&block));
-                        if typing && key == "backspace" {
-                            type_next(&drawn.composed, node, Edit::Backspace)
-                        } else if (typing && typing_takes(&key, shared.settings.platform)) || repeat
-                        {
-                            Next::Nothing
-                        } else {
-                            key_next(&drawn.composed, &key, &local)
-                        }
-                    }
+                    }) => client_key_next(
+                        &drawn.composed,
+                        node,
+                        (key.as_str(), repeat),
+                        &shared.settings,
+                        &local,
+                    ),
                     Routed::Dropped => gesture_key
                         .map_or(Next::Nothing, |key| key_next(&drawn.composed, &key, &local)),
                     Routed::Client(SceneEvent {
