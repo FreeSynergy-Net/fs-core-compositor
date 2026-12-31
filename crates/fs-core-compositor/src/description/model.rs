@@ -204,6 +204,9 @@ pub struct Bind {
     /// The kind of value the field holds (`email-address`, `phone-number`): the host's table of field kinds says what a field of it checks,
     /// hints and links; the compositor knows no kind by name.
     pub kind: Option<Name>,
+    /// The field is a secret by the description (`secret = true`): what is typed into it is never drawn, even when no record shows it masked
+    /// (a new record, an empty password field).
+    pub secret: bool,
 }
 
 /// What a slot binds to.

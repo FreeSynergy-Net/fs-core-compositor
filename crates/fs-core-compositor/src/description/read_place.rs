@@ -82,6 +82,7 @@ fn bind(row: &mut Fields) -> Found<Bind> {
         from,
         source: row.uint("source")?,
         kind: row.typed("kind", "name", Name::parse)?,
+        secret: row.flag("secret")?.unwrap_or(false),
     })
 }
 

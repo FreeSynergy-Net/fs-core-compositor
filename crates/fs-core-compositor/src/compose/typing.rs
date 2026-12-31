@@ -27,9 +27,9 @@ impl Build<'_> {
         if !self.settings.typing_blocks.contains(&block.block) {
             return Ok(node);
         }
-        let Some((field, kind)) = block.binds.iter().find_map(|bind| match &bind.from {
+        let Some((field, kind, secret)) = block.binds.iter().find_map(|bind| match &bind.from {
             BindFrom::Field { path, .. } if bind.slot.as_str() == "value" => {
-                Some((path.as_str().to_owned(), bind.kind.clone()))
+                Some((path.as_str().to_owned(), bind.kind.clone(), bind.secret))
             }
             _ => None,
         }) else {
@@ -41,6 +41,7 @@ impl Build<'_> {
             }
             _ => None,
         });
+        let has_shown = shown.is_some();
         self.inputs.push(InputField {
             place: place.element.clone(),
             field,
@@ -48,10 +49,16 @@ impl Build<'_> {
         });
         // A secret field stays masked while it is typed into: the scene never holds the typed text of a secret (it would reach copy,
         // screenshots and the inspect view); the typed text goes to the sink only.
-        let masked = node
-            .slots
-            .iter()
-            .any(|slot| slot.name.as_str() == "value" && slot.value == SlotValue::Masked);
+        let masked = secret
+            || node
+                .slots
+                .iter()
+                .any(|slot| slot.name.as_str() == "value" && slot.value == SlotValue::Masked);
+        if secret && (self.menu.typed.contains_key(&place.element) || has_shown) {
+            // a field the description marks as secret never shows text, typed or from the record
+            node.slots.retain(|slot| slot.name.as_str() != "value");
+            node = node.with_slot(slot("value")?, SlotValue::Masked);
+        }
         if let Some(typed) = self.menu.typed.get(&place.element).filter(|_| !masked) {
             node.slots.retain(|slot| slot.name.as_str() != "value");
             node = node.with_slot(slot("value")?, SlotValue::Text(text(typed, "value")?));

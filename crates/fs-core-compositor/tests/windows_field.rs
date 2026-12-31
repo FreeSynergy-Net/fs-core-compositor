@@ -193,3 +193,48 @@ fn bidi_and_zero_width_characters_are_not_typed() {
     .unwrap();
     assert_eq!(field_value(&fake).as_deref(), Some("Buy breadabc"));
 }
+
+#[test]
+fn typing_into_an_empty_field_the_description_marks_secret_never_draws_the_text() {
+    // no record shows the field (the title of the records is not the bound field): only the mark of the description says it is secret
+    let described = with_field()
+        .replace("field = \"title\"", "field = \"password\"")
+        .replace("role = \"input\"", "role = \"input\"\nsecret = true");
+    let fake = fakes_described(
+        CompositorLimits::standard(),
+        vec![(frontend(), read_text(&described))],
+    );
+    fake.link.admit_everywhere(
+        Admitted {
+            module: ModuleName::parse("tasks").unwrap(),
+            need: Need::at_least(1),
+        },
+        1,
+        vec![FormData {
+            form: task_form(),
+            pages: vec![RECORDS.as_bytes().to_vec()],
+        }],
+    );
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    let window = view.open(request(&anna)).unwrap();
+    let (fx, fy) = center(&nodes_of(&fake, "form-field")[0]);
+    view.input(window, press(fx, fy)).unwrap();
+    view.input(
+        window,
+        RawInput {
+            position: None,
+            gesture: Gesture::TextInput(fs_core_engine::DisplayText::new("hunter2").unwrap()),
+        },
+    )
+    .unwrap();
+    assert_eq!(field_value(&fake), None, "no text value in the scene");
+    assert!(
+        nodes_of(&fake, "form-field")[0]
+            .slots
+            .iter()
+            .any(|slot| slot.name.as_str() == "value"
+                && slot.value == fs_core_engine::SlotValue::Masked),
+        "the typed secret is drawn masked"
+    );
+}
