@@ -155,15 +155,7 @@ impl Build<'_> {
             node = node
                 .with_slot(slot("count")?, SlotValue::Number(count))
                 .with_slot(slot("offset")?, SlotValue::Number(offset));
-            self.scrolls.insert(
-                node.id,
-                Scroll {
-                    place: place.element.clone(),
-                    last_first,
-                    page: fit,
-                    last_x: 0,
-                },
-            );
+            self.note_scroll(node.id, &place.element, last_first, fit);
         }
         for (index, record) in records.iter().skip(first).take(fit).enumerate() {
             let at = Rect {
@@ -179,19 +171,30 @@ impl Build<'_> {
             };
             let item = self.item(block, record, at, command.as_ref())?;
             if records.len() > fit {
-                self.scrolls.insert(
-                    item.id,
-                    Scroll {
-                        place: place.element.clone(),
-                        last_first,
-                        page: fit,
-                        last_x: 0,
-                    },
-                );
+                self.note_scroll(item.id, &place.element, last_first, fit);
             }
             node.children.push(item);
         }
         Ok(self.route_of(node, None, command))
+    }
+
+    /// A node of a list that does not fit scrolls its place (only vertically).
+    fn note_scroll(
+        &mut self,
+        node: fs_core_engine::NodeId,
+        place: &crate::description::ElementId,
+        last_first: usize,
+        page: usize,
+    ) {
+        self.scrolls.insert(
+            node,
+            Scroll {
+                place: place.clone(),
+                last_first,
+                page,
+                last_x: 0,
+            },
+        );
     }
 
     pub(super) fn item(
