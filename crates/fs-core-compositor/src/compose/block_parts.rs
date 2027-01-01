@@ -166,13 +166,11 @@ impl super::build::Build<'_> {
             return Ok(node);
         };
         self.parts_total += count;
-        if cut > 0 {
-            if let Some((element, _)) = self.current.clone() {
-                let note = super::note::ComposeNote::new(super::note::NoteCode::PartsCut, element)
-                    .with_setting("inspect-parts");
-                if !self.notes.contains(&note) {
-                    self.notes.push(note);
-                }
+        if let Some((place, _)) = self.current.clone().filter(|_| cut > 0) {
+            let note = super::note::ComposeNote::new(super::note::NoteCode::PartsCut, place)
+                .with_setting("inspect-parts");
+            if !self.notes.contains(&note) {
+                self.notes.push(note);
             }
         }
         Ok(node.with_slot(super::build::slot("parts")?, value))

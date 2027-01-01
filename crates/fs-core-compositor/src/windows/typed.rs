@@ -130,11 +130,9 @@ impl<P: Ports> StampedView<P> {
                 *edit = before;
                 let (text, cursor) = (edit.text().to_owned(), edit.cursor());
                 let cursor = cursor.min(text.len());
-                target.zip(node).and_then(|at| {
-                    edit.replace(&text, Some(cursor))
-                        .ok()
-                        .map(|set| (set, at))
-                })
+                target
+                    .zip(node)
+                    .and_then(|at| edit.replace(&text, Some(cursor)).ok().map(|set| (set, at)))
             }
         };
         if let Some((set, (target, node))) = resync {

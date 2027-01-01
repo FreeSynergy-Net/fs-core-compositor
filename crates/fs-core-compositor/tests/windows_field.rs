@@ -272,5 +272,8 @@ fn a_form_row_carries_its_label_words() {
     });
     assert_eq!(label.as_deref(), Some("My tasks"));
     let has_title = field.slots.iter().any(|slot| slot.name.as_str() == "title");
-    assert!(!has_title, "a form row has the ONE slot `label`, never `title`");
+    assert!(
+        !has_title,
+        "a form row has the ONE slot `label`, never `title`"
+    );
 }

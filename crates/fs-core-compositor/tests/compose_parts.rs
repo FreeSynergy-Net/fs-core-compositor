@@ -139,7 +139,10 @@ fn no_value_of_a_field_and_no_word_of_the_program_enters_an_effect_text() {
     for entry in parts(&field(&case)).unwrap() {
         let effect = entry.effect.as_str();
         assert!(!effect.contains("Buy bread") && !effect.contains("SECRET-TYPED"));
-        assert!(!effect.contains("PROGRAM WORDS"), "only the shared pack words a part");
+        assert!(
+            !effect.contains("PROGRAM WORDS"),
+            "only the shared pack words a part"
+        );
     }
 }
 
@@ -174,7 +177,10 @@ fn a_block_with_more_parts_than_the_bound_is_cut_and_the_compose_notes_it() {
         .expect("the cut is noted");
     assert_eq!(note.setting(), Some("inspect-parts"));
     assert!(
-        !field(&case).slots.iter().any(|slot| slot.name.as_str() == "problem"),
+        !field(&case)
+            .slots
+            .iter()
+            .any(|slot| slot.name.as_str() == "problem"),
         "the cut never goes into the problem slot"
     );
 }
