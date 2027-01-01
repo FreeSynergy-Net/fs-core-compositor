@@ -58,6 +58,8 @@ impl<P: Ports> StampedView<P> {
             if before.as_deref() == Some(text.as_str()) {
                 return Ok(());
             }
+            // the fallback typing (an engine that does not edit) rules the text: the live editing of the place starts again from it
+            owned.menu.edits.remove(&place);
             owned.menu.typed.insert(place, text);
             (
                 owned.state.clone(),
