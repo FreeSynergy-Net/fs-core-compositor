@@ -3,6 +3,4 @@
 index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
 
 [patch.freesynergy]
-fs-door-keys = { git = "https://github.com/FreeSynergy-Net/fs-module-door", rev = "9dda6caedb47b91d42b2db16995e73149cc89ec2" }
-fs-object-grid-layout = { git = "https://github.com/FreeSynergy-Net/fs-object-grid-layout", rev = "5156605783b9904aa9a8845dec1f02e3878dd8f3" }
-fs-core-format-toml = { git = "https://github.com/FreeSynergy-Net/fs-core-format", rev = "ea6e5d3e0df529cb744115d83204e9fc3f1d36a5" }
+fs-object-grid-layout = { git = "https://github.com/FreeSynergy-Net/fs-object-grid-layout", rev = "307f28468f7576e34c490b7e7a8028b587d65b16" }
