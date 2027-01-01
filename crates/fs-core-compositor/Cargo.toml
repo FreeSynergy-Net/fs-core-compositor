@@ -16,7 +16,7 @@ fs-core-code = { version = "0.4.0", registry = "freesynergy" }
 # The entry contract the window table implements.
 fs-core-compositor-contract = { path = "../fs-core-compositor-contract", version = "0.1.0" }
 # Typed names only (BlockName, SlotName) of the ONE engine contract; no draw port is used here.
-fs-core-engine = { version = "0.2.1", registry = "freesynergy" }
+fs-core-engine = { version = "0.3.0", registry = "freesynergy" }
 # The grid and its layout (a person's columns); no toolkit, data only.
 # The stored shape of a layout and its key (the value crate below the settings module and this crate).
 fs-object-grid-layout = { version = "0.1.0", registry = "freesynergy" }
@@ -32,6 +32,6 @@ toml = { version = "1", default-features = false, features = ["std", "parse", "s
 
 [dev-dependencies]
 # The recording draw engine (a fake of the engine draw contract).
-fs-core-engine-kit = { version = "0.2.1", registry = "freesynergy" }
+fs-core-engine-kit = { version = "0.3.0", registry = "freesynergy" }
 # The fakes of the ports (the kit depends on this crate for `Description`; a cycle through dev-dependencies only).
 fs-core-compositor-kit = { path = "../fs-core-compositor-kit", version = "0.1.0" }
