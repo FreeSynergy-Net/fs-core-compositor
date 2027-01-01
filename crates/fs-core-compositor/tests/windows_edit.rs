@@ -135,3 +135,43 @@ fn a_moved_cursor_is_taken_quietly_and_a_secret_field_never_draws_the_typed_text
         "no text of a secret in the scene"
     );
 }
+
+#[test]
+fn a_change_with_a_control_or_format_character_is_refused_and_the_engine_is_told_the_text_again() {
+    for bad in ["\u{7}", "\u{200b}", "\u{202e}"] {
+        let fake = setup("title", false);
+        let (view, window) = focused(&fake);
+        view.input(window, edited(Revision::first(), 0, 9, bad))
+            .unwrap();
+        assert_eq!(
+            value(&field(&fake)).as_deref(),
+            Some("Buy bread"),
+            "{bad:?} does not get into the text"
+        );
+        let sent = fake.engine.texts_set();
+        assert_eq!(sent.len(), 1, "the engine is given the text again");
+        assert_eq!(sent[0].2.text, "Buy bread");
+    }
+}
+
+#[test]
+fn a_change_past_the_most_characters_of_a_place_is_refused() {
+    let fake = setup("title", false);
+    let (view, window) = focused(&fake);
+    let long = "a".repeat(1100);
+    view.input(window, edited(Revision::first(), 0, 9, &long))
+        .unwrap();
+    assert_eq!(value(&field(&fake)).as_deref(), Some("Buy bread"));
+    assert_eq!(fake.engine.texts_set().len(), 1);
+}
+
+#[test]
+fn after_a_refusal_the_next_change_on_the_new_revision_is_taken() {
+    let fake = setup("title", false);
+    let (view, window) = focused(&fake);
+    view.input(window, edited(Revision::first(), 0, 9, "\u{7}"))
+        .unwrap();
+    let revision = fake.engine.texts_set()[0].2.revision;
+    view.input(window, edited(revision, 0, 9, "!")).unwrap();
+    assert_eq!(value(&field(&fake)).as_deref(), Some("Buy bread!"));
+}

@@ -73,6 +73,14 @@ impl<P: Ports> StampedView<P> {
     }
 }
 
+/// Does the text keep the rules of a typing place: no control or format character, at most `TYPED_MAX` characters.
+fn fits_rules(text: &str) -> bool {
+    text.chars().count() <= TYPED_MAX
+        && !text
+            .chars()
+            .any(|c| c.is_control() || is_format_character(c))
+}
+
 /// The most bytes one typing place holds (a character is at most four bytes).
 const EDIT_MAX_BYTES: usize = TYPED_MAX * 4;
 
@@ -111,14 +119,22 @@ impl<P: Ports> StampedView<P> {
                 .edits
                 .entry(place.clone())
                 .or_insert_with(|| PlaceEdit::new(&shown.unwrap_or_default(), EDIT_MAX_BYTES));
-            if edit.apply(edited).is_ok() {
+            // the engine's text is taken under the rules of the fallback typing too: no control or format character, at most TYPED_MAX characters
+            let before = edit.clone();
+            if edit.apply(edited).is_ok() && fits_rules(edit.text()) {
                 let text = edit.text().to_owned();
                 owned.menu.typed.insert(place, text);
                 None
             } else {
-                let text = edit.text().to_owned();
-                let cursor = edit.cursor().min(text.len());
-                edit.replace(&text, Some(cursor)).ok().zip(target.zip(node))
+                // the refused change leaves the text as it was; a new revision is made ONLY when the engine can be told (else the next change would be stale)
+                *edit = before;
+                let (text, cursor) = (edit.text().to_owned(), edit.cursor());
+                let cursor = cursor.min(text.len());
+                target.zip(node).and_then(|at| {
+                    edit.replace(&text, Some(cursor))
+                        .ok()
+                        .map(|set| (set, at))
+                })
             }
         };
         if let Some((set, (target, node))) = resync {
