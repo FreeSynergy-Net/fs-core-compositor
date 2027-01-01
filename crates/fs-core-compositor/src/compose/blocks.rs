@@ -99,7 +99,12 @@ impl Build<'_> {
                 node = node.with_state(NodeState::default().with(StateFlag::Focused));
             }
         }
+        // A typing block (the form row) words itself with the ONE slot `label` (set by `typing`), never `title`.
+        let typing = self.settings.typing_blocks.contains(&block.block);
         for (key, name) in [(&block.title, "title"), (&block.text, "text")] {
+            if typing && name == "title" {
+                continue;
+            }
             if let Some(shown) = key.as_ref().and_then(|key| self.message(key)) {
                 node = node.with_slot(slot(name)?, SlotValue::Text(text(shown, name)?));
             }
