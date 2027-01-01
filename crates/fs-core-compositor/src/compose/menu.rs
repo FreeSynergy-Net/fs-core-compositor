@@ -35,6 +35,8 @@ pub struct MenuState {
     /// What the person typed into each typing place, by place (kept by the compositor, shown as the `value` of the node, handed to the sink as the
     /// parameters of a button press). Window-local, never persisted.
     pub typed: std::collections::BTreeMap<ElementId, String>,
+    /// The live editing of each typing place that was edited (text, revision, cursor, selection); `typed` is the text of it.
+    pub edits: std::collections::BTreeMap<ElementId, super::edit_state::PlaceEdit>,
     /// The record that is selected (a press on an item of a list selects it): its item carries the state `Selected`, and `selected` is true.
     pub selection: Option<fs_core_value::Reference>,
     /// The first item shown of each list that does not fit, by place (scrolled by the wheel).

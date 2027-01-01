@@ -14,6 +14,7 @@
 mod blocks;
 mod build;
 mod detail;
+mod edit_state;
 mod face;
 mod field_kinds;
 mod fit_all;
@@ -61,6 +62,7 @@ mod typing;
 
 pub use columns::{HeadHit, LayoutChange};
 pub use copy_cells::{CellHit, CopyScope};
+pub use edit_state::PlaceEdit;
 pub use face::ProgramIdentity;
 pub use field_kinds::{FieldKind, FieldKinds, KindCheck, KindLink};
 pub use head_menu::{HeadAction, HeadMenu};

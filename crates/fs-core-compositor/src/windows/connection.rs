@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use fs_core_engine::{
     ClipText, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    NodeId, Scene, SceneCode, SceneRefusal, refuse,
+    NodeId, Scene, SceneCode, SceneRefusal, SetText, refuse,
 };
 
 /// The port of the compositor to the engine: what it can draw, a new target per window, one draw call, and forgetting a target.
@@ -40,6 +40,10 @@ pub trait Drawer: Send + Sync {
 
     /// The shape of the pointer over the window of `target` (the engine draws it; one that has none ignores it). The default does nothing.
     fn set_cursor(&self, _target: DrawTarget, _cursor: Cursor) {}
+
+    /// The host sets the text of an editable node of the window of `target` (the whole text with its revision; the engine shows it and from
+    /// then on reports edits against that revision). An engine that does not edit ignores it. The default does nothing.
+    fn set_text(&self, _target: DrawTarget, _node: NodeId, _text: SetText) {}
 
     /// Hands a text to the clipboard of the window of `target` (only on a person's press: the copy of a grid; there is no read and no paste).
     /// The default refuses like an engine without a clipboard.
@@ -94,6 +98,11 @@ impl<E: EngineDraw + Send + Sync> Drawer for Connection<E> {
 
     fn set_cursor(&self, target: DrawTarget, cursor: Cursor) {
         self.engine.set_cursor(target, cursor);
+    }
+
+    fn set_text(&self, target: DrawTarget, node: NodeId, text: SetText) {
+        // an unknown target or node is a no-op of the engine; a text the engine refuses (over the ceiling) was bounded by the host before
+        drop(self.engine.set_text(target, node, text));
     }
 
     fn set_clipboard(&self, target: DrawTarget, text: ClipText) -> Result<(), SceneRefusal> {
