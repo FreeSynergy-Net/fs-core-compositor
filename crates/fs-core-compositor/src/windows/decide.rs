@@ -28,6 +28,10 @@ pub(super) enum Next {
     Scroll(ElementId, usize),
     /// The person typed into a typing place: its place and what changed.
     Type(ElementId, Edit),
+    /// The engine reports a change of the text of a typing place (live editing of the engine contract).
+    Edited(ElementId, Box<fs_core_engine::Edited>),
+    /// The engine reports a moved cursor or selection of a typing place.
+    Selected(ElementId, fs_core_engine::Selected),
     /// The head menu opens (or closes: none); only the window state changes.
     HeadMenu(Option<crate::compose::HeadMenu>),
     /// A line of the head menu was pressed: what it made, and whether the menu stays open (a check line: several columns in one go).
@@ -97,6 +101,18 @@ fn params_of(composed: &Composed, local: &Local<'_>) -> Vec<super::action::Actio
             })
         })
         .collect()
+}
+
+/// What a change or a moved cursor reported by the engine for `node` comes to (none when the node is no typing place).
+pub(super) fn report_next(composed: &Composed, node: NodeId, gesture: Gesture) -> Next {
+    let Some(place) = composed.focusable(node) else {
+        return Next::Nothing;
+    };
+    match gesture {
+        Gesture::Edited(edited) => Next::Edited(place.clone(), Box::new(edited)),
+        Gesture::Selected(selected) => Next::Selected(place.clone(), selected),
+        _ => Next::Nothing,
+    }
 }
 
 /// What typing in the node comes to: the text of its place changes (none when the node is no typing place).

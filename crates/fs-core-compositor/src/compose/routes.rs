@@ -133,6 +133,13 @@ impl Composed {
         self.items.values().any(|shown| shown == record)
     }
 
+    /// The node a typing place is drawn as (the reverse of [`Composed::focusable`]).
+    pub(crate) fn node_of_place(&self, place: &ElementId) -> Option<NodeId> {
+        self.focusables
+            .iter()
+            .find_map(|(node, element)| (element == place).then_some(*node))
+    }
+
     /// The typing places that carry a field, with what the record showed in each.
     pub(crate) fn inputs(&self) -> &[InputField] {
         &self.inputs

@@ -7,12 +7,15 @@
 
 use fs_core_engine::{Gesture, SceneEvent};
 
-use super::decide::{Edit, Local, Next, block_of, key_next, type_next};
+use super::decide::{Edit, Local, Next, block_of, key_next, report_next, type_next};
 use crate::compose::{ComposeSettings, Composed, gesture_name, typing_takes};
 
 /// Whether the gesture is a key or typed text.
 pub(super) fn keys_or_text(gesture: &Gesture) -> bool {
-    matches!(gesture, Gesture::Key { .. } | Gesture::TextInput(_))
+    matches!(
+        gesture,
+        Gesture::Key { .. } | Gesture::TextInput(_) | Gesture::Edited(_) | Gesture::Selected(_)
+    )
 }
 
 /// What a key or typed text routed to a node comes to.
@@ -39,6 +42,7 @@ pub(super) fn client_input_next(
                 key_next(composed, &key, local)
             }
         }
+        report @ (Gesture::Edited(_) | Gesture::Selected(_)) => report_next(composed, node, report),
         _ => Next::Nothing,
     }
 }

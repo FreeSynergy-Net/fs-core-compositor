@@ -7,12 +7,14 @@
 
 use fs_core_characters::is_format_character;
 use fs_core_compositor_contract::{EngineRefusal, WindowRef};
+use fs_core_engine::{Edited, Selected};
 
 use super::actor::Actor;
 use super::compositor::{Ports, StampedView};
+use super::connection::Drawer;
 use super::decide::Edit;
 use super::present::Commit;
-use crate::compose::TYPED_MAX;
+use crate::compose::{PlaceEdit, TYPED_MAX};
 use crate::description::ElementId;
 
 impl<P: Ports> StampedView<P> {
@@ -57,6 +59,102 @@ impl<P: Ports> StampedView<P> {
                 return Ok(());
             }
             owned.menu.typed.insert(place, text);
+            (
+                owned.state.clone(),
+                owned.drawn.as_ref().map(|d| d.target),
+                owned.marked,
+            )
+        };
+        let (drawn, _) = self.present(window, &state, actor, surface, marked)?;
+        self.store_drawn(subject, actor, window, &state, drawn, Commit::Keep)
+    }
+}
+
+/// The most bytes one typing place holds (a character is at most four bytes).
+const EDIT_MAX_BYTES: usize = TYPED_MAX * 4;
+
+impl<P: Ports> StampedView<P> {
+    /// The engine reports a change of the text of `place`: the host text takes it when it is based on the revision and the step the host
+    /// expects, and the window is drawn again with the new text. A change the host refuses leaves the text as it was, and the engine is given
+    /// the text again with a new revision, so that both agree.
+    pub(super) fn set_edited(
+        &self,
+        subject: &fs_core_compositor_contract::ActorRef,
+        actor: &Actor,
+        window: WindowRef,
+        place: ElementId,
+        edited: &Edited,
+    ) -> Result<(), EngineRefusal> {
+        let resync = {
+            let mut table = self.compositor.lock();
+            let owned = table.own(subject, window)?;
+            let shown = owned.menu.typed.get(&place).cloned().or_else(|| {
+                owned.drawn.as_ref().and_then(|drawn| {
+                    drawn
+                        .composed
+                        .inputs()
+                        .iter()
+                        .find(|input| input.place == place)
+                        .and_then(|input| input.shown.clone())
+                })
+            });
+            let target = owned.drawn.as_ref().map(|d| d.target);
+            let node = owned
+                .drawn
+                .as_ref()
+                .and_then(|drawn| drawn.composed.node_of_place(&place));
+            let edit = owned
+                .menu
+                .edits
+                .entry(place.clone())
+                .or_insert_with(|| PlaceEdit::new(&shown.unwrap_or_default(), EDIT_MAX_BYTES));
+            match edit.apply(edited) {
+                Ok(()) => {
+                    let text = edit.text().to_owned();
+                    owned.menu.typed.insert(place, text);
+                    None
+                }
+                Err(_) => {
+                    let text = edit.text().to_owned();
+                    let cursor = edit.cursor().min(text.len());
+                    edit.replace(&text, Some(cursor)).ok().zip(target.zip(node))
+                }
+            }
+        };
+        if let Some((set, (target, node))) = resync {
+            self.compositor.shared.draw.set_text(target, node, set);
+            return Ok(());
+        }
+        self.redraw_window(subject, actor, window)
+    }
+
+    /// The engine reports a moved cursor or selection of `place`; a report that does not fit the text is dropped.
+    pub(super) fn set_selected(
+        &self,
+        subject: &fs_core_compositor_contract::ActorRef,
+        window: WindowRef,
+        place: &ElementId,
+        selected: &Selected,
+    ) -> Result<(), EngineRefusal> {
+        let mut table = self.compositor.lock();
+        let owned = table.own(subject, window)?;
+        if let Some(edit) = owned.menu.edits.get_mut(place) {
+            // a report about another revision or outside the text is stale: the engine is told the text again by the next change
+            edit.select(selected).ok();
+        }
+        Ok(())
+    }
+
+    /// The window is drawn again with its window-local state (the typed text changed).
+    fn redraw_window(
+        &self,
+        subject: &fs_core_compositor_contract::ActorRef,
+        actor: &Actor,
+        window: WindowRef,
+    ) -> Result<(), EngineRefusal> {
+        let (state, surface, marked) = {
+            let mut table = self.compositor.lock();
+            let owned = table.own(subject, window)?;
             (
                 owned.state.clone(),
                 owned.drawn.as_ref().map(|d| d.target),

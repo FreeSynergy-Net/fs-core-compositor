@@ -174,6 +174,14 @@ impl<P: Ports> StampedView<P> {
                 self.set_typed(subject, actor, window, place, &edit)?;
                 Ok(InputOutcome::Ignored)
             }
+            Next::Edited(place, edited) => {
+                self.set_edited(subject, actor, window, place, &edited)?;
+                Ok(InputOutcome::Ignored)
+            }
+            Next::Selected(place, selected) => {
+                self.set_selected(subject, window, &place, &selected)?;
+                Ok(InputOutcome::Ignored)
+            }
             Next::Focus(place) => {
                 self.set_focus(subject, actor, window, place)?;
                 Ok(InputOutcome::Ignored)
