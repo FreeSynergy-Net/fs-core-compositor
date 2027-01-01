@@ -129,6 +129,8 @@ pub fn compose(input: &ComposeInput<'_>) -> Result<Composed, ComposeRefusal> {
         dividers: Vec::new(),
         tables: HashMap::new(),
         notes: Vec::new(),
+        inspect: settings.inspect_parts && input.actor == ActorKind::Starter,
+        parts_total: 0,
     };
     let root = build.page_with_head_menu(page.frame.word(), page.navigation, &page.places, area)?;
     let scene = Scene::new(settings.look.clone(), root, trusted);

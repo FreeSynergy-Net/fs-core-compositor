@@ -24,6 +24,9 @@ pub enum NoteCode {
     TextMissing,
     /// The layout text a person set for a grid cannot be read: the grid keeps the layout of its program.
     LayoutUnreadable,
+    /// The outline mode (`inspect-parts`) cut parts at the bound of the engine (64 per node, 1024 per scene): the scene can be drawn, some
+    /// parts are not shown.
+    PartsCut,
 }
 
 impl NoteCode {
@@ -36,6 +39,7 @@ impl NoteCode {
             Self::SizeClamped => "size-clamped",
             Self::TextMissing => "text-missing",
             Self::LayoutUnreadable => "layout-unreadable",
+            Self::PartsCut => "parts-cut",
         }
     }
 }

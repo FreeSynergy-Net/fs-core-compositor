@@ -32,7 +32,7 @@ pub mod select;
 pub mod table;
 pub mod text;
 
-pub use block::{Block, Slot, SlotKind};
+pub use block::{Block, PartOutline, Slot, SlotKind};
 pub use catalog::{Catalog, CatalogProblem, FIRST_LIGHT};
 pub use gantt_chart::Gantt;
 pub use name::{BlockName, NameProblem};

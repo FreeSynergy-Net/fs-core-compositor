@@ -34,6 +34,20 @@ pub struct Slot {
     pub required: bool,
 }
 
+/// One part of a block as the outline mode shows it (the block's own declaration: a program repo never lists parts). The rectangle is in
+/// thousandths of the node box, `at = [x, y, width, height]`, the origin is the top-left corner of the node. For a block whose inside the
+/// engine's painter lays out (such as `form-field`) the rectangle is only an approximation until the painter's own areas become the truth.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct PartOutline {
+    /// The name of the part (one of the block's `parts`).
+    pub name: String,
+    /// The rectangle in thousandths of the node box: x, y, width, height.
+    pub at: [u32; 4],
+    /// The key of the text object that says what the part does; the compositor resolves it from the shared texts, so no value of any
+    /// field can enter it.
+    pub effect: String,
+}
+
 /// One block of the contract.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 pub struct Block {
@@ -55,6 +69,9 @@ pub struct Block {
     /// What it tells the page on its own (`choice`).
     #[serde(default)]
     pub reports: Vec<String>,
+    /// The outlines of its parts for the outline mode (`[[block.<name>.part]]`); none when the block declares none.
+    #[serde(default, rename = "part")]
+    pub outlines: Vec<PartOutline>,
 }
 
 impl Block {

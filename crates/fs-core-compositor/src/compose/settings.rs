@@ -56,6 +56,8 @@ pub struct ComposeSettings {
     pub(crate) shared_texts: SharedTexts,
     pub(crate) field_kinds: super::field_kinds::FieldKinds,
     pub(crate) grid_layouts: super::grid_layouts::GridLayouts,
+    pub(crate) block_parts: super::block_parts::BlockParts,
+    pub(crate) inspect_parts: bool,
 }
 
 impl ComposeSettings {
@@ -122,6 +124,8 @@ impl ComposeSettings {
             shared_texts: SharedTexts::new(),
             field_kinds: super::field_kinds::FieldKinds::new(),
             grid_layouts: super::grid_layouts::GridLayouts::default(),
+            block_parts: super::block_parts::BlockParts::default(),
+            inspect_parts: false,
         }
     }
 

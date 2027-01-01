@@ -90,7 +90,8 @@ impl Build<'_> {
     ) -> Result<Node, ComposeRefusal> {
         self.current = Some((place.element.clone(), block.source));
         let used = self.named(&block.block)?;
-        let mut node = Node::new(self.id(), used, area.geometry()?);
+        let mut node = Node::new(self.id(), used.clone(), area.geometry()?);
+        node = self.with_parts(node, &used)?;
         if self.settings.typing_blocks.contains(&block.block) {
             self.focusables.insert(node.id, place.element.clone());
             self.focus_order.push(place.element.clone());

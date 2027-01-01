@@ -66,6 +66,10 @@ pub(crate) struct Build<'a> {
     pub(crate) tables: HashMap<ElementId, super::columns::TableFacts>,
     /// What compose left out, for the result.
     pub(crate) notes: Vec<super::note::ComposeNote>,
+    /// The outline mode is on for this window (setting on AND a person's starter).
+    pub(crate) inspect: bool,
+    /// The entries of the slot `parts` given so far in the scene.
+    pub(crate) parts_total: usize,
 }
 
 pub(super) fn text(value: &str, what: &str) -> Result<DisplayText, ComposeRefusal> {

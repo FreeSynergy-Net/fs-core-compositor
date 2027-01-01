@@ -59,6 +59,17 @@ reads = ["max-content-width", "min-content-width", "baseline", "part-size"]
 sets = ["width", "min-width", "max-width", "align", "size-group", "prefix", "suffix", "placeholder", "order", "opacity", "hidden"]
 defaults = { min-width = "12em", max-width = "40em" }
 variants = ["display"]
+# The parts of the row for the outline mode (a developer view): thousandths of the node box, x y width height. The engine's painter lays
+# the inside of this row out itself, so these rectangles are only an approximation until the painter's own areas become the truth.
+[[block.form-field.part]]
+name = "label"
+at = [0, 0, 300, 1000]
+effect = "part-form-field-label"
+
+[[block.form-field.part]]
+name = "input"
+at = [320, 0, 680, 1000]
+effect = "part-form-field-input"
 
 [block.grid]
 # The list view. A column node carries its words `label`, the flag `sortable`, the text `order` (`ascending` or `descending`, only while the list is sorted by it), the picture `order-icon` (the NAME of an icon of the icon set, `sort-ascending` or `sort-descending` by default, a setting of the compositor: the engine draws the icon from its set, outside the code, so it can be replaced; an engine without the icon draws its own mark), the
