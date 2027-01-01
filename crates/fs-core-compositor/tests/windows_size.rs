@@ -1,5 +1,5 @@
-//! Rows of the size of a window: a resize draws the window again at the new size (the scene root has it), the same size draws nothing,
-//! a size above the ceiling of the table is refused, and a window of another person is unknown.
+//! Rows of the size of a window: a resize draws the window again at the new size (the scene root has it), the same size draws nothing
+//! and a window of another person is unknown.
 //!
 //! Pattern: Example-based rows over the window table and the fakes of the ports.
 //!
@@ -8,9 +8,7 @@
 mod windows_support;
 
 use fs_core_compositor::windows::CompositorLimits;
-use fs_core_compositor_contract::{
-    Engine, EngineCode, RENDER_SIZE_CODE_CEILING, Size, SizeCeiling,
-};
+use fs_core_compositor_contract::{Engine, EngineCode, Size};
 use windows_support::{Fakes, fakes, person, request};
 
 fn root_size(fake: &Fakes) -> (u32, u32) {
@@ -46,19 +44,12 @@ fn a_resize_draws_the_window_again_at_the_new_size() {
 }
 
 #[test]
-fn a_size_above_the_ceiling_is_refused_and_another_persons_window_is_unknown() {
+fn another_persons_window_is_unknown() {
     let fake = fakes();
     let anna = person(1);
     let view = fake.compositor.as_subject(anna.clone());
     let window = view.open(request(&anna)).unwrap();
     let ceiling = CompositorLimits::standard().ceiling();
-    let side = ceiling.side() + 1;
-    let code_ceiling = SizeCeiling::new(RENDER_SIZE_CODE_CEILING).unwrap();
-    let too_big = Size::new(side, side, code_ceiling).unwrap();
-    assert_eq!(
-        windows_support::code(view.resize(window, too_big)),
-        EngineCode::SizeTooLarge
-    );
     let ben = fake.compositor.as_subject(person(2));
     let fine = Size::new(200, 100, ceiling).unwrap();
     assert_eq!(

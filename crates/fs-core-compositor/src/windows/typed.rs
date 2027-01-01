@@ -111,17 +111,14 @@ impl<P: Ports> StampedView<P> {
                 .edits
                 .entry(place.clone())
                 .or_insert_with(|| PlaceEdit::new(&shown.unwrap_or_default(), EDIT_MAX_BYTES));
-            match edit.apply(edited) {
-                Ok(()) => {
-                    let text = edit.text().to_owned();
-                    owned.menu.typed.insert(place, text);
-                    None
-                }
-                Err(_) => {
-                    let text = edit.text().to_owned();
-                    let cursor = edit.cursor().min(text.len());
-                    edit.replace(&text, Some(cursor)).ok().zip(target.zip(node))
-                }
+            if edit.apply(edited).is_ok() {
+                let text = edit.text().to_owned();
+                owned.menu.typed.insert(place, text);
+                None
+            } else {
+                let text = edit.text().to_owned();
+                let cursor = edit.cursor().min(text.len());
+                edit.replace(&text, Some(cursor)).ok().zip(target.zip(node))
             }
         };
         if let Some((set, (target, node))) = resync {
