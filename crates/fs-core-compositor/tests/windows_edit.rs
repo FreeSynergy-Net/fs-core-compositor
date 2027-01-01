@@ -6,6 +6,8 @@
 //!
 //! Written with AI help (Claude Sonnet 5.5).
 
+use std::fmt::Write as _;
+
 mod compose_support;
 mod windows_support;
 
@@ -26,9 +28,11 @@ fn setup(field: &str, secret: bool) -> Fakes {
     let b = text.find("[[message]]").unwrap();
     text.replace_range(a..b, "");
     let mark = if secret { "\nsecret = true" } else { "" };
-    text.push_str(&format!(
+    write!(
+        text,
         "\n[[page.place]]\nelem = \"block:main/field\"\nat = \"field\"\nblock = \"form-field\"\nsource = 1\n\n[[page.place.bind]]\nelem = \"bind:field/1\"\nslot = \"value\"\nnth = 0\nfield = \"{field}\"\nrole = \"input\"{mark}\n"
-    ));
+    )
+    .unwrap();
     let fake = fakes_described(
         CompositorLimits::standard(),
         vec![(frontend(), read_text(&text))],
