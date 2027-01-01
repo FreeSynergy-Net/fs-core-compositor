@@ -170,17 +170,8 @@ impl<P: Ports> StampedView<P> {
                 self.set_menu(subject, actor, window, open)?;
                 Ok(InputOutcome::Ignored)
             }
-            Next::Type(place, edit) => {
-                self.set_typed(subject, actor, window, place, &edit)?;
-                Ok(InputOutcome::Ignored)
-            }
-            Next::Edited(place, edited) => {
-                self.set_edited(subject, actor, window, place, &edited)?;
-                Ok(InputOutcome::Ignored)
-            }
-            Next::Selected(place, selected) => {
-                self.set_selected(subject, window, &place, &selected)?;
-                Ok(InputOutcome::Ignored)
+            typing @ (Next::Type(..) | Next::Edited(..) | Next::Selected(..)) => {
+                self.finish_typing(subject, actor, window, typing)
             }
             Next::Focus(place) => {
                 self.set_focus(subject, actor, window, place)?;

@@ -9,10 +9,11 @@ use fs_core_characters::is_format_character;
 use fs_core_compositor_contract::{EngineRefusal, WindowRef};
 use fs_core_engine::{Edited, Selected};
 
+use super::action::InputOutcome;
 use super::actor::Actor;
 use super::compositor::{Ports, StampedView};
 use super::connection::Drawer;
-use super::decide::Edit;
+use super::decide::{Edit, Next};
 use super::present::Commit;
 use crate::compose::{PlaceEdit, TYPED_MAX};
 use crate::description::ElementId;
@@ -165,5 +166,26 @@ impl<P: Ports> StampedView<P> {
         };
         let (drawn, _) = self.present(window, &state, actor, surface, marked)?;
         self.store_drawn(subject, actor, window, &state, drawn, Commit::Keep)
+    }
+
+    /// Does what the typing of a window came to: the text of a place changes (fallback typing), the engine reports a change or a moved cursor.
+    pub(super) fn finish_typing(
+        &self,
+        subject: &fs_core_compositor_contract::ActorRef,
+        actor: &Actor,
+        window: WindowRef,
+        next: Next,
+    ) -> Result<InputOutcome, EngineRefusal> {
+        match next {
+            Next::Type(place, edit) => self.set_typed(subject, actor, window, place, &edit)?,
+            Next::Edited(place, edited) => {
+                self.set_edited(subject, actor, window, place, &edited)?;
+            }
+            Next::Selected(place, selected) => {
+                self.set_selected(subject, window, &place, &selected)?;
+            }
+            _ => {}
+        }
+        Ok(InputOutcome::Ignored)
     }
 }

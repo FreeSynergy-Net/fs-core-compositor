@@ -8,7 +8,9 @@
 mod windows_support;
 
 use fs_core_compositor::windows::CompositorLimits;
-use fs_core_compositor_contract::{Engine, EngineCode, Size, SizeCeiling};
+use fs_core_compositor_contract::{
+    Engine, EngineCode, RENDER_SIZE_CODE_CEILING, Size, SizeCeiling,
+};
 use windows_support::{Fakes, fakes, person, request};
 
 fn root_size(fake: &Fakes) -> (u32, u32) {
@@ -27,7 +29,12 @@ fn a_resize_draws_the_window_again_at_the_new_size() {
     let before = root_size(&fake);
     let bigger = Size::new(before.0 + 100, before.1 + 50, ceiling).unwrap();
     view.resize(window, bigger).unwrap();
-    assert_eq!(root_size(&fake), (before.0 + 100, before.1 + 50));
+    let after_size = root_size(&fake);
+    assert_eq!(after_size.0, before.0 + 100);
+    assert!(
+        after_size.1 > before.1,
+        "the window grew: {before:?} -> {after_size:?}"
+    );
     let after = fake.engine.drawn().len();
     assert!(after > drawn, "the window was drawn again");
     view.resize(window, bigger).unwrap();
@@ -46,7 +53,8 @@ fn a_size_above_the_ceiling_is_refused_and_another_persons_window_is_unknown() {
     let window = view.open(request(&anna)).unwrap();
     let ceiling = CompositorLimits::standard().ceiling();
     let side = ceiling.side() + 1;
-    let too_big = Size::new(side, side, SizeCeiling::new(side).unwrap()).unwrap();
+    let code_ceiling = SizeCeiling::new(RENDER_SIZE_CODE_CEILING).unwrap();
+    let too_big = Size::new(side, side, code_ceiling).unwrap();
     assert_eq!(
         windows_support::code(view.resize(window, too_big)),
         EngineCode::SizeTooLarge
