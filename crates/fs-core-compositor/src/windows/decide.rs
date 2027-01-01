@@ -82,46 +82,6 @@ pub(super) struct Local<'a> {
     pub(super) window: WindowRef,
 }
 
-/// The parameters of a press: one text per typing place that carries a field, named like the field: what was typed, else what the record
-/// showed. A place with neither hands over nothing.
-fn params_of(composed: &Composed, local: &Local<'_>) -> Vec<super::action::ActionParam> {
-    composed
-        .inputs()
-        .iter()
-        .filter_map(|input| {
-            let value = local
-                .typed
-                .get(&input.place)
-                .or(input.shown.as_ref())?
-                .clone();
-            let name = crate::description::Name::parse(&input.field)?;
-            Some(super::action::ActionParam {
-                name,
-                value: super::action::ParamValue::Text(value),
-            })
-        })
-        .collect()
-}
-
-/// What a change or a moved cursor reported by the engine for `node` comes to (none when the node is no typing place).
-pub(super) fn report_next(composed: &Composed, node: NodeId, gesture: Gesture) -> Next {
-    let Some(place) = composed.focusable(node) else {
-        return Next::Nothing;
-    };
-    match gesture {
-        Gesture::Edited(edited) => Next::Edited(place.clone(), Box::new(edited)),
-        Gesture::Selected(selected) => Next::Selected(place.clone(), selected),
-        _ => Next::Nothing,
-    }
-}
-
-/// What typing in the node comes to: the text of its place changes (none when the node is no typing place).
-pub(super) fn type_next(composed: &Composed, node: NodeId, edit: Edit) -> Next {
-    composed
-        .focusable(node)
-        .map_or(Next::Nothing, |place| Next::Type(place.clone(), edit))
-}
-
 /// The hand-off of a route: its condition is checked again against the selection of the window (it may have gone since the draw), and a
 /// command that needs a selection acts on the selected record, but only while that record is an item of the scene that is drawn now: a
 /// selection of a record the person no longer sees hands off nothing and is dropped.
@@ -157,7 +117,7 @@ fn hand(
                 },
             },
             record,
-            params: params_of(composed, local),
+            params: super::report::params_of(composed, local),
             confirm: route.confirm,
         }),
         !local.open.is_empty(),

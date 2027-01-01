@@ -7,7 +7,8 @@
 
 use fs_core_engine::{Gesture, SceneEvent};
 
-use super::decide::{Edit, Local, Next, block_of, key_next, report_next, type_next};
+use super::decide::{Edit, Local, Next, block_of, key_next};
+use super::report::{report_next, type_next};
 use crate::compose::{ComposeSettings, Composed, gesture_name, typing_takes};
 
 /// Whether the gesture is a key or typed text.

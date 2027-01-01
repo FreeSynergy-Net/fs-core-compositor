@@ -25,6 +25,7 @@ mod place;
 mod ports;
 mod present;
 mod redraw;
+mod report;
 mod ring;
 mod scroll;
 mod size;
