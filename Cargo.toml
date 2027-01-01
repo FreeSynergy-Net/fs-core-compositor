@@ -1,0 +1,11 @@
+[package]
+name = "fs-core-window"
+description = "FreeSynergy frontend process: attaches to a running program host, draws its pages with one engine in a live window, detaches when the window closes"
+version = "0.0.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+fs-connection-local = { path = "/srv/FreeSynergy/.scratch/c8/clones/fs-connection-local/crates/fs-connection-local" }
