@@ -27,6 +27,10 @@ impl Build<'_> {
         if !self.settings.typing_blocks.contains(&block.block) {
             return Ok(node);
         }
+        // the words of the row: the form row draws its `label` (the title of the place in the description)
+        if let Some(words) = block.title.as_ref().and_then(|key| self.message(key)) {
+            node = node.with_slot(slot("label")?, SlotValue::Text(text(words, "label")?));
+        }
         let Some((field, kind, secret)) = block.binds.iter().find_map(|bind| match &bind.from {
             BindFrom::Field { path, .. } if bind.slot.as_str() == "value" => {
                 Some((path.as_str().to_owned(), bind.kind.clone(), bind.secret))

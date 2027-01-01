@@ -27,6 +27,7 @@ mod present;
 mod redraw;
 mod ring;
 mod scroll;
+mod size;
 mod state;
 mod table;
 mod typed;

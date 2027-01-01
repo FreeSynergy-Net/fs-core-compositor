@@ -238,3 +238,37 @@ fn typing_into_an_empty_field_the_description_marks_secret_never_draws_the_text(
         "the typed secret is drawn masked"
     );
 }
+
+#[test]
+fn a_form_row_carries_its_label_words() {
+    let described = with_field().replace(
+        "source = 1\n\n[[page.place.bind]]\nelem = \"bind:field/1\"",
+        "source = 1\ntitle = \"tasks-heading\"\n\n[[page.place.bind]]\nelem = \"bind:field/1\"",
+    );
+    let fake = fakes_described(
+        CompositorLimits::standard(),
+        vec![(frontend(), read_text(&described))],
+    );
+    fake.link.admit_everywhere(
+        Admitted {
+            module: ModuleName::parse("tasks").unwrap(),
+            need: Need::at_least(1),
+        },
+        1,
+        vec![FormData {
+            form: task_form(),
+            pages: vec![RECORDS.as_bytes().to_vec()],
+        }],
+    );
+    let anna = person(1);
+    let view = fake.compositor.as_subject(anna.clone());
+    view.open(request(&anna)).unwrap();
+    let field = &nodes_of(&fake, "form-field")[0];
+    let label = field.slots.iter().find_map(|slot| match &slot.value {
+        fs_core_engine::SlotValue::Text(text) if slot.name.as_str() == "label" => {
+            Some(text.as_str().to_owned())
+        }
+        _ => None,
+    });
+    assert_eq!(label.as_deref(), Some("My tasks"));
+}
