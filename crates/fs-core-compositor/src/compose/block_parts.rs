@@ -167,10 +167,10 @@ impl super::build::Build<'_> {
         };
         self.parts_total += count;
         if let Some((place, _)) = self.current.clone().filter(|_| cut > 0) {
-            let note = super::note::ComposeNote::new(super::note::NoteCode::PartsCut, place)
+            let cut_note = super::note::ComposeNote::new(super::note::NoteCode::PartsCut, place)
                 .with_setting("inspect-parts");
-            if !self.notes.contains(&note) {
-                self.notes.push(note);
+            if !self.notes.contains(&cut_note) {
+                self.notes.push(cut_note);
             }
         }
         Ok(node.with_slot(super::build::slot("parts")?, value))
